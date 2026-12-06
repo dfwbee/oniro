@@ -1,0 +1,6 @@
+{
+  "name": "ONIRO",
+  "description": "Everybody sabi. But who dey lie? A Nigerian social deduction party game for Pass the Phone and Online multiplayer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
