@@ -285,20 +285,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
         </div>
 
-        {/* Mobile Quick-Jump Section Bar (always visible on phones) */}
+        {/* Mobile Quick-Jump Bar: plain text links on one row, no scrolling */}
         <div className="md:hidden border-t border-[#2B2825] bg-[#0A0A09]/95">
-          <div className="px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <div className="px-4 flex items-center justify-between gap-x-2">
             {[
-              { id: 'live-preview', label: 'Live Preview' },
-              { id: 'modes', label: 'Game Modes' },
-              { id: 'how-to-play', label: 'How Oniro Works' },
+              { id: 'live-preview', label: 'Demo' },
+              { id: 'modes', label: 'Modes' },
+              { id: 'how-to-play', label: 'Rules' },
               { id: 'categories', label: 'Categories' },
             ].map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className="min-h-[34px] px-3 py-1.5 rounded-lg bg-[#141312] border border-[#2B2825] active:border-[#E26D27] text-xs font-semibold text-[#F4EBDD] whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-10 text-xs font-medium text-[#F4EBDD] active:text-[#E26D27] cursor-pointer"
               >
                 {item.label}
               </button>
@@ -306,14 +306,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button
               type="button"
               onClick={onOpenWordBank}
-              className="min-h-[34px] px-3 py-1.5 rounded-lg bg-[#141312] border border-[#2B2825] text-xs font-semibold text-[#B6ABA0] whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-10 text-xs font-medium text-[#B6ABA0] active:text-[#E26D27] cursor-pointer"
             >
-              Word Bank
+              Words
             </button>
             <button
               type="button"
               onClick={onOpenStats}
-              className="min-h-[34px] px-3 py-1.5 rounded-lg bg-[#141312] border border-[#2B2825] text-xs font-semibold text-[#B6ABA0] whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-10 text-xs font-medium text-[#B6ABA0] active:text-[#E26D27] cursor-pointer"
             >
               Stats
             </button>
@@ -371,9 +371,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 {/* Quick Hero Section Categories */}
                 <div className="mt-6">
                   <p className="text-xs font-semibold text-[#B6ABA0] mb-3">
-                    Jump Straight To
+                    Jump to
                   </p>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div className="flex flex-wrap gap-x-5 gap-y-1">
                     {[
                       { id: 'live-preview', label: 'Live Round Preview' },
                       { id: 'modes', label: 'Game Modes' },
@@ -384,9 +384,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         key={item.id}
                         type="button"
                         onClick={() => scrollToSection(item.id)}
-                        className="min-h-[42px] px-3 py-2 rounded-xl bg-[#141312] border border-[#2B2825] hover:border-[#E26D27] hover:bg-[#1E1C1A] text-xs font-semibold text-[#F4EBDD] flex items-center justify-between gap-1.5 text-left transition-colors cursor-pointer"
+                        className="min-h-10 inline-flex items-center gap-1.5 text-xs font-medium text-[#F4EBDD] hover:text-[#E26D27] transition-colors cursor-pointer"
                       >
-                        <span className="truncate">{item.label}</span>
+                        <span>{item.label}</span>
                         <ArrowRight className="w-3.5 h-3.5 text-[#E26D27] shrink-0" />
                       </button>
                     ))}
