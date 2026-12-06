@@ -1,3 +1,4 @@
+import Wordmark from './Wordmark';
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { afrobeatMusic } from '../utils/music';
@@ -44,22 +45,13 @@ export const IntroSplash3D: React.FC<IntroSplash3DProps> = ({ onComplete }) => {
       <motion.div
         role="button"
         tabIndex={0}
-        aria-label="ONIRO 3D Intro - Tap anywhere to enter"
+        aria-label="Oniro intro - Tap anywhere to enter"
         onClick={dismiss}
         initial={{ opacity: 1 }}
         animate={{ opacity: exiting ? 0 : 1, scale: exiting ? 1.04 : 1 }}
         transition={{ duration: 0.45, ease: 'easeInOut' }}
         className="fixed inset-0 z-50 bg-[#0A0A09] adire-grid-bg flex flex-col items-center justify-center px-6 overflow-hidden cursor-pointer select-none"
       >
-        {/* Warm radial spotlight behind 3D stage */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute w-[520px] h-[520px] rounded-full opacity-35 blur-3xl"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(226,109,39,0.55) 0%, rgba(10,10,9,0) 70%)',
-          }}
-        />
 
         {/* 3D Perspective Stage */}
         <div
@@ -94,7 +86,7 @@ export const IntroSplash3D: React.FC<IntroSplash3DProps> = ({ onComplete }) => {
             className="absolute -right-8 sm:-right-16 -bottom-10 w-36 sm:w-48 h-24 sm:h-32 rounded-2xl bg-[#E26D27]/20 border border-[#F4EBDD]/30 shadow-2xl"
           />
 
-          {/* 3D Extruded Bold ONIRO Wordmark */}
+          {/* 3D Extruded Oniro wordmark */}
           <motion.div
             initial={{
               rotateX: 48,
@@ -119,22 +111,22 @@ export const IntroSplash3D: React.FC<IntroSplash3DProps> = ({ onComplete }) => {
               <span
                 key={layer.z}
                 aria-hidden="true"
-                className="pointer-events-none select-none absolute inset-0 flex items-center justify-center text-7xl sm:text-8xl md:text-9xl font-black font-display tracking-tight"
+                className="pointer-events-none select-none absolute inset-0 flex items-center justify-center text-7xl sm:text-8xl md:text-9xl font-semibold font-display tracking-tight"
                 style={{
                   color: layer.color,
                   transform: `translateZ(${layer.z}px) translateY(${Math.abs(layer.z) * 0.25}px)`,
                 }}
               >
-                ONIRO
+                <Wordmark />
               </span>
             ))}
 
             {/* Primary Bold Cream Front Face */}
             <h1
-              className="relative text-7xl sm:text-8xl md:text-9xl font-black font-display tracking-tight text-[#F4EBDD] drop-shadow-[0_18px_40px_rgba(226,109,39,0.35)]"
+              className="relative text-7xl sm:text-8xl md:text-9xl font-semibold font-display tracking-tight text-[#F4EBDD]"
               style={{ transform: 'translateZ(12px)' }}
             >
-              ONIRO
+              <Wordmark />
             </h1>
           </motion.div>
 
@@ -151,7 +143,7 @@ export const IntroSplash3D: React.FC<IntroSplash3DProps> = ({ onComplete }) => {
             initial={{ opacity: 0, y: 18, rotateX: 25 }}
             animate={{ opacity: 1, y: 0, rotateX: 0 }}
             transition={{ delay: 0.75, duration: 0.65, ease: 'easeOut' }}
-            className="mt-5 text-center text-xl sm:text-3xl font-extrabold font-display text-[#E26D27] tracking-tight"
+            className="mt-5 text-center text-xl sm:text-3xl font-semibold font-display text-[#E26D27] tracking-tight"
           >
             Everybody sabi. But who dey lie?
           </motion.p>
@@ -165,7 +157,7 @@ export const IntroSplash3D: React.FC<IntroSplash3DProps> = ({ onComplete }) => {
             opacity: { delay: 1.0, duration: 2.0, repeat: Infinity, ease: 'easeInOut' },
             y: { delay: 1.0, duration: 0.5 },
           }}
-          className="absolute bottom-10 px-6 py-3 rounded-xl bg-[#141312]/90 border border-[#E26D27]/60 text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[#F4EBDD]"
+          className="absolute bottom-10 px-6 py-3 rounded-xl bg-[#141312]/90 border border-[#E26D27]/60 text-xs sm:text-sm font-semibold text-[#F4EBDD]"
         >
           Tap anywhere to enter
         </motion.div>

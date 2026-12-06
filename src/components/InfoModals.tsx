@@ -26,9 +26,9 @@ export const InfoModals: React.FC<InfoModalsProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#2B2825]">
-          <h2 className="text-2xl font-bold font-display">
-            {activeModal === 'about' && 'About ONIRO'}
-            {activeModal === 'how_to_play' && 'How to Play ONIRO'}
+          <h2 className="text-2xl font-semibold font-display">
+            {activeModal === 'about' && 'About Oniro'}
+            {activeModal === 'how_to_play' && 'How to Play Oniro'}
             {activeModal === 'contact' && 'Contact & Feedback'}
             {activeModal === 'privacy' && 'Privacy Policy'}
           </h2>
@@ -45,7 +45,7 @@ export const InfoModals: React.FC<InfoModalsProps> = ({
           {activeModal === 'about' && (
             <>
               <p className="text-[#F4EBDD] font-medium">
-                ONIRO is a Nigerian social deduction party game built for living rooms, campus hangouts, road trips, and remote voice calls.
+                Oniro is a Nigerian social deduction party game built for living rooms, campus hangouts, road trips, and remote voice calls.
               </p>
               <p>
                 Every round pulls from Nigerian culture — from Amala and Suya to influencers, brands, politicians, festivals, Nollywood classics, and everyday NEPA moments.
@@ -88,7 +88,7 @@ export const InfoModals: React.FC<InfoModalsProps> = ({
                     onClose();
                     onStartPlaying();
                   }}
-                  className="w-full py-3.5 px-6 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold hover:bg-[#F07E38] transition-colors cursor-pointer"
+                  className="w-full py-4 px-6 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold hover:bg-[#F07E38] transition-colors cursor-pointer"
                 >
                   Start Playing Now
                 </button>
@@ -99,10 +99,10 @@ export const InfoModals: React.FC<InfoModalsProps> = ({
           {activeModal === 'contact' && (
             <>
               <p>
-                Got a hilarious Nigerian slang, influencer, brand, or cultural reference that belongs in ONIRO?
+                Got a hilarious Nigerian slang, influencer, brand, or cultural reference that belongs in Oniro?
               </p>
               <p>
-                Add your own custom words directly in the <strong className="text-[#F4EBDD]">Word Bank</strong> drawer at any time, or reach the ONIRO studio team at <span className="text-[#E26D27]">hello@onirogame.ng</span>.
+                Add your own custom words directly in the <strong className="text-[#F4EBDD]">Word Bank</strong> drawer at any time, or reach the Oniro studio team at <span className="text-[#E26D27]">hello@onirogame.ng</span>.
               </p>
             </>
           )}
@@ -110,7 +110,7 @@ export const InfoModals: React.FC<InfoModalsProps> = ({
           {activeModal === 'privacy' && (
             <>
               <p>
-                ONIRO does not require account registration to play. Pass-the-Phone games run completely on your device, and local leaderboards/history are saved strictly in your browser storage.
+                Oniro does not require account registration to play. Pass-the-Phone games run completely on your device, and local leaderboards/history are saved strictly in your browser storage.
               </p>
               <p>
                 In Play Online rooms, secret role cards are delivered privately to each connected player session and cleared when the room closes.

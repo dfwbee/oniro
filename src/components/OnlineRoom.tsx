@@ -1,30 +1,6 @@
+import Wordmark from './Wordmark';
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  Check,
-  Copy,
-  Crown,
-  Eye,
-  Flag,
-  Globe,
-  Link2,
-  Lock,
-  MessageSquare,
-  Mic,
-  MicOff,
-  Pause,
-  PhoneOff,
-  Play,
-  RotateCcw,
-  Send,
-  Settings,
-  Share2,
-  Trophy,
-  UserPlus,
-  UserX,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
+import { ArrowLeft, Ban, Check, Copy, Crown, Drum, Eye, Flag, Flame, Globe, Laugh, Link2, Lock, MessageSquare, Mic, MicOff, Pause, PhoneOff, Play, RotateCcw, Send, Settings, Share2, Skull, Trophy, UserPlus, UserX, Volume2, VolumeX } from 'lucide-react';
 import {
   CategoryId,
   CategoryMeta,
@@ -95,7 +71,15 @@ interface OnlineRoomProps {
   onLeaveRoom: () => void;
 }
 
-const REACTION_EMOJIS = ['😂', '🔥', '👀', '🧢', '💀', '🥁'];
+const REACTIONS: Array<{ key: string; label: string; Icon: React.ComponentType<{ className?: string }> }> = [
+  { key: 'laugh', label: 'Laugh', Icon: Laugh },
+  { key: 'flame', label: 'Fire', Icon: Flame },
+  { key: 'eyes', label: 'Watching', Icon: Eye },
+  { key: 'cap', label: 'Cap', Icon: Ban },
+  { key: 'skull', label: 'Dead', Icon: Skull },
+  { key: 'drum', label: 'Drum roll', Icon: Drum },
+];
+const reactionIcon = (key: string) => REACTIONS.find((r) => r.key === key)?.Icon;
 
 export const OnlineRoom: React.FC<OnlineRoomProps> = ({
   room,
@@ -421,8 +405,8 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
     if (navigator.share) {
       navigator
         .share({
-          title: 'Join my ONIRO room',
-          text: `Everybody sabi. But who dey lie? Join room ${room.roomCode} on ONIRO!`,
+          title: 'Join my Oniro room',
+          text: `Everybody sabi. But who dey lie? Join room ${room.roomCode} on Oniro`,
           url: inviteUrl,
         })
         .catch(() => copyInviteLink());
@@ -489,9 +473,9 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
         {reactions.map((rx) => (
           <div
             key={rx.id}
-            className="px-3 py-1.5 rounded-xl bg-[#141312]/95 border border-[#E26D27] text-sm font-bold text-[#F4EBDD] shadow-lg flex items-center gap-2 animate-bounce"
+            className="px-3 py-1.5 rounded-xl bg-[#141312]/95 border border-[#E26D27] text-sm font-semibold text-[#F4EBDD] shadow-lg flex items-center gap-2"
           >
-            <span className="text-lg">{rx.emoji}</span>
+            <span className="text-[#B6ABA0]">{(() => { const RxIcon = reactionIcon(rx.emoji); return RxIcon ? <RxIcon className="w-5 h-5" /> : rx.emoji; })()}</span>
             <span className="text-xs text-[#E26D27]">{rx.senderName}</span>
           </div>
         ))}
@@ -507,18 +491,18 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
               onSendAction({ type: 'room:leave' });
               onLeaveRoom();
             }}
-            className="min-h-[40px] px-2.5 rounded-lg text-sm text-[#B6ABA0] hover:text-[#F4EBDD] flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[40px] px-3 rounded-lg text-sm text-[#B6ABA0] hover:text-[#F4EBDD] flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Leave</span>
           </button>
 
           <div className="flex items-center gap-2 text-sm min-w-0">
-            <span className="font-display font-extrabold text-[#F4EBDD]">
-              ONIRO
+            <span className="font-display font-semibold text-[#F4EBDD]">
+              <Wordmark />
             </span>
             <span className="text-[#2B2825]">·</span>
-            <span className="font-mono-nums font-bold text-[#E26D27]">
+            <span className="font-mono-nums font-semibold text-[#E26D27]">
               {room.roomCode}
             </span>
             {connectionState === 'reconnecting' && (
@@ -531,7 +515,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => setChatOpenMobile((v) => !v)}
-              className="lg:hidden min-h-[40px] px-2.5 rounded-lg bg-[#141312] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] flex items-center gap-1.5 cursor-pointer"
+              className="lg:hidden min-h-[40px] px-3 rounded-lg bg-[#141312] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] flex items-center gap-1.5 cursor-pointer"
             >
               <MessageSquare className="w-4 h-4 text-[#E26D27]" />
               <span>Chat</span>
@@ -539,7 +523,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
 
             <button
               onClick={onOpenSettings}
-              className="min-h-[38px] px-2.5 rounded-lg bg-[#141312] border border-[#2B2825] text-xs font-bold text-[#F4EBDD] hover:border-[#E26D27] flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[38px] px-3 rounded-lg bg-[#141312] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] hover:border-[#E26D27] flex items-center gap-1.5 cursor-pointer"
               aria-label="Audio settings"
             >
               <Settings className="w-4 h-4 text-[#E26D27]" />
@@ -575,7 +559,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
                   <div className="md:col-span-6 p-6 rounded-2xl bg-[#141312] border border-[#2B2825]">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-bold text-[#E26D27] flex items-center gap-1.5">
+                      <p className="text-xs font-semibold text-[#E26D27] flex items-center gap-1.5">
                         {room.visibility === 'public' ? (
                           <Globe className="w-3.5 h-3.5" />
                         ) : (
@@ -605,7 +589,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                     </div>
 
                     <div className="mt-2 flex items-center justify-between gap-3">
-                      <span className="text-4xl font-extrabold font-mono-nums tracking-widest text-[#F4EBDD]">
+                      <span className="text-4xl font-semibold font-mono-nums text-[#F4EBDD]">
                         {room.roomCode}
                       </span>
                       <div className="flex items-center gap-2">
@@ -642,7 +626,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                   <div className="md:col-span-6 p-6 rounded-2xl bg-[#141312] border border-[#2B2825] flex flex-col justify-between gap-4">
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-sm font-bold font-display">
+                        <p className="text-sm font-semibold font-display">
                           Your Seat
                         </p>
                         <p className="text-xs text-[#B6ABA0]">
@@ -655,7 +639,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                         onClick={() =>
                           onSendAction({ type: 'room:toggle_spectator' })
                         }
-                        className="min-h-[40px] px-3.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] hover:border-[#E26D27] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-[40px] px-4 rounded-xl bg-[#0A0A09] border border-[#2B2825] hover:border-[#E26D27] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5 text-[#E26D27]" />
                         <span>
@@ -672,7 +656,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                         <div className="flex items-center gap-2">
                           <button
                             onClick={handleToggleVoiceMute}
-                            className="min-h-[38px] px-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                            className="min-h-[38px] px-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                           >
                             {voiceMuted ? (
                               <MicOff className="w-3.5 h-3.5 text-[#FF7A66]" />
@@ -683,7 +667,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                           </button>
                           <button
                             onClick={handleLeaveVoice}
-                            className="min-h-[38px] px-3 rounded-xl bg-[#2D140E] text-[#FF7A66] text-xs font-bold flex items-center gap-1 cursor-pointer"
+                            className="min-h-[38px] px-3 rounded-xl bg-[#2D140E] text-[#FF7A66] text-xs font-semibold flex items-center gap-1 cursor-pointer"
                           >
                             <PhoneOff className="w-3.5 h-3.5" />
                             <span>Leave</span>
@@ -692,7 +676,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                       ) : (
                         <button
                           onClick={handleJoinVoice}
-                          className="min-h-[38px] px-3.5 rounded-xl bg-[#F4EBDD] text-[#0A0A09] text-xs font-extrabold flex items-center gap-1.5 hover:bg-white cursor-pointer"
+                          className="min-h-[38px] px-4 rounded-xl bg-[#F4EBDD] text-[#0A0A09] text-xs font-semibold flex items-center gap-1.5 hover:bg-white cursor-pointer"
                         >
                           <Mic className="w-3.5 h-3.5" />
                           <span>Join Voice</span>
@@ -708,7 +692,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                 {/* Players & Spectators List */}
                 <div className="p-5 sm:p-6 rounded-2xl bg-[#141312] border border-[#2B2825]">
                   <div className="flex items-center justify-between mb-3">
-                    <h2 className="text-lg font-bold font-display">
+                    <h2 className="text-lg font-semibold font-display">
                       Players ({activePlayers.length})
                       {spectators.length > 0 && ` · Spectators (${spectators.length})`}
                     </h2>
@@ -757,7 +741,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                               <button
                                 onClick={() => onAddFriend(p.displayName)}
                                 title={`Add ${p.displayName} to Friends`}
-                                className="min-h-[34px] px-2.5 rounded-lg bg-[#141312] border border-[#2B2825] text-xs text-[#B6ABA0] hover:text-[#E26D27] flex items-center gap-1 cursor-pointer"
+                                className="min-h-[34px] px-3 rounded-lg bg-[#141312] border border-[#2B2825] text-xs text-[#B6ABA0] hover:text-[#E26D27] flex items-center gap-1 cursor-pointer"
                               >
                                 <UserPlus className="w-3.5 h-3.5" />
                                 <span className="hidden sm:inline">Friend</span>
@@ -801,7 +785,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                 {/* Host Settings */}
                 <div className="p-5 sm:p-6 rounded-2xl bg-[#141312] border border-[#2B2825]">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-bold font-display">
+                    <h2 className="text-xl font-semibold font-display">
                       Room Settings & Rules
                     </h2>
                     {!isHost && (
@@ -836,7 +820,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                             : activePlayers.length < 3
                         }
                         onClick={() => onSendAction({ type: 'room:start_game' })}
-                        className="w-full min-h-[54px] px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-base hover:bg-[#F07E38] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                        className="w-full min-h-12 px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-base hover:bg-[#F07E38] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                       >
                         {room.settings.gameMode === 'na_who_sabi'
                           ? `Start Trivia (${activePlayers.length} Players)`
@@ -860,7 +844,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                 <div className="p-6 sm:p-8 rounded-2xl bg-[#141312] border border-[#2B2825] space-y-6">
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#E26D27]">
+                      <p className="text-xs font-semibold text-[#E26D27]">
                         Na Who Sabi? · Round {room.roundNumber}
                         {room.settings.totalRounds > 0
                           ? `/${room.settings.totalRounds}`
@@ -881,7 +865,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                     )}
                   </div>
 
-                  <h2 className="text-2xl sm:text-3xl font-extrabold font-display text-[#F4EBDD]">
+                  <h2 className="text-2xl sm:text-3xl font-semibold font-display text-[#F4EBDD]">
                     {room.activeTrivia.question}
                   </h2>
 
@@ -906,7 +890,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                               optionIndex: idx,
                             });
                           }}
-                          className={`min-h-[56px] px-4 py-3.5 rounded-xl border text-left font-bold text-sm flex items-center gap-3 transition-colors cursor-pointer disabled:cursor-default ${
+                          className={`min-h-12 px-4 py-4 rounded-xl border text-left font-semibold text-sm flex items-center gap-3 transition-colors cursor-pointer disabled:cursor-default ${
                             isCorrect
                               ? 'bg-[#F4EBDD] border-[#F4EBDD] text-[#0A0A09]'
                               : isPicked
@@ -926,7 +910,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                   {room.phase === 'TRIVIA_REVEAL' && (
                     <div className="space-y-4 pt-4 border-t border-[#2B2825]">
                       <div className="p-4 rounded-xl bg-[#0A0A09] border border-[#E26D27]">
-                        <p className="text-sm font-bold text-[#E26D27]">
+                        <p className="text-sm font-semibold text-[#E26D27]">
                           Correct Answer:{' '}
                           {
                             room.activeTrivia.options[
@@ -940,7 +924,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                       </div>
 
                       <div className="space-y-2">
-                        <p className="text-xs font-bold text-[#B6ABA0] flex items-center gap-1.5">
+                        <p className="text-xs font-semibold text-[#B6ABA0] flex items-center gap-1.5">
                           <Trophy className="w-3.5 h-3.5 text-[#E26D27]" />
                           <span>Live Trivia Standings</span>
                         </p>
@@ -949,12 +933,12 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                           .map((p, i) => (
                             <div
                               key={p.id}
-                              className="px-3.5 py-2.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] flex items-center justify-between text-sm"
+                              className="px-4 py-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] flex items-center justify-between text-sm"
                             >
                               <span>
                                 #{i + 1} {p.displayName}
                               </span>
-                              <span className="font-mono-nums font-bold text-[#E26D27]">
+                              <span className="font-mono-nums font-semibold text-[#E26D27]">
                                 {p.score} pts
                               </span>
                             </div>
@@ -965,7 +949,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                         <div className="flex flex-col sm:flex-row gap-3">
                           <button
                             onClick={() => onSendAction({ type: 'room:play_again' })}
-                            className="flex-1 min-h-[48px] px-5 py-3 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer"
+                            className="flex-1 min-h-[48px] px-5 py-3 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer"
                           >
                             <RotateCcw className="w-4 h-4" />
                             <span>Next Trivia Question</span>
@@ -991,7 +975,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                   {isSpectator ? (
                     <div className="rounded-3xl border border-[#2B2825] bg-[#141312] min-h-[340px] p-6 flex flex-col justify-center items-center text-center">
                       <Eye className="w-8 h-8 text-[#E26D27] mb-3" />
-                      <h3 className="text-2xl font-extrabold font-display">
+                      <h3 className="text-2xl font-semibold font-display">
                         Spectator Mode
                       </h3>
                       <p className="mt-2 text-xs text-[#B6ABA0] max-w-xs">
@@ -1031,19 +1015,19 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                       {!isHoldingCard ? (
                         <div className="relative z-10 flex flex-col justify-between flex-1">
                           <div>
-                            <p className="text-xs font-bold uppercase tracking-widest text-[#E26D27]">
+                            <p className="text-xs font-semibold text-[#E26D27]">
                               {hasPeekedCard
-                                ? 'Card Picked ✓'
+                                ? <span className="inline-flex items-center gap-1"><Check className="w-4 h-4" aria-hidden="true" />Card picked</span>
                                 : `Round ${room.roundNumber}`}
                             </p>
-                            <h3 className="mt-1.5 text-2xl sm:text-3xl font-extrabold font-display text-[#F4EBDD] truncate">
+                            <h3 className="mt-1.5 text-2xl sm:text-3xl font-semibold font-display text-[#F4EBDD] truncate">
                               {myPlayer?.displayName || 'Your Card'}
                             </h3>
                           </div>
 
                           <div className="my-auto py-6">
                             <div className="inline-block px-5 py-3 rounded-2xl bg-[#0A0A09] border border-[#E26D27]">
-                              <p className="text-sm font-extrabold font-display text-[#F4EBDD]">
+                              <p className="text-sm font-semibold font-display text-[#F4EBDD]">
                                 Hold the card to reveal
                               </p>
                             </div>
@@ -1055,57 +1039,57 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                         </div>
                       ) : (
                         <div className="relative z-10 flex flex-col justify-between flex-1">
-                          <p className="text-xs font-bold uppercase tracking-widest">
+                          <p className="text-xs font-semibold">
                             {myPlayer?.displayName || 'Your Card'}
                           </p>
 
                           {myCard?.role === 'oniro' ? (
                             <div className="my-auto py-6">
-                              <h3 className="text-3xl font-extrabold font-display text-[#0A0A09]">
-                                YOU BE ONIRO
+                              <h3 className="text-3xl font-semibold font-display text-[#0A0A09]">
+                                You be Oniro
                               </h3>
                               <p className="mt-2 text-xs font-medium text-[#1D1712]">
                                 You no get the word. Listen carefully and bluff!
                               </p>
                               {myCard.hint ? (
-                                <div className="mt-5 p-3.5 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
-                                  <p className="text-[11px] text-[#B6ABA0]">
+                                <div className="mt-5 p-4 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
+                                  <p className="text-xs text-[#B6ABA0]">
                                     Easy Hint
                                   </p>
-                                  <p className="text-lg font-bold font-display text-[#E26D27]">
+                                  <p className="text-lg font-semibold font-display text-[#E26D27]">
                                     {myCard.hint}
                                   </p>
                                 </div>
                               ) : (
-                                <div className="mt-5 p-3.5 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
+                                <div className="mt-5 p-4 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
                                   <p className="text-xs text-[#B6ABA0]">
                                     No hint this round — read the room!
                                   </p>
                                 </div>
                               )}
                               {myCard.allies && myCard.allies.length > 0 && (
-                                <p className="mt-3 text-xs font-bold text-[#0A0A09]">
+                                <p className="mt-3 text-xs font-semibold text-[#0A0A09]">
                                   Fellow Oniro: {myCard.allies.join(', ')}
                                 </p>
                               )}
                             </div>
                           ) : (
                             <div className="my-auto py-6">
-                              <p className="text-xs font-semibold uppercase tracking-widest text-[#B84F14]">
+                              <p className="text-xs font-semibold text-[#B84F14]">
                                 Secret Word
                               </p>
-                              <h3 className="mt-1 text-3xl font-extrabold font-display text-[#0A0A09]">
+                              <h3 className="mt-1 text-3xl font-semibold font-display text-[#0A0A09]">
                                 {myCard?.word}
                               </h3>
                               <p className="mt-3 text-xs text-[#3F3A34]">
-                                Keep it tight! Drop clues that prove you sabi without handing the word to the Oniro.
+                                Keep it tight. Drop clues that prove you sabi without handing the word to the Oniro.
                               </p>
                               {myCard?.specialRoleTitle && (
                                 <div className="mt-4 p-3 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
-                                  <p className="text-xs font-bold text-[#E26D27]">
+                                  <p className="text-xs font-semibold text-[#E26D27]">
                                     {myCard.specialRoleTitle}
                                   </p>
-                                  <p className="text-[11px] text-[#B6ABA0] mt-0.5">
+                                  <p className="text-xs text-[#B6ABA0] mt-0.5">
                                     {myCard.specialRoleNote}
                                   </p>
                                 </div>
@@ -1113,7 +1097,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                             </div>
                           )}
 
-                          <p className="text-xs font-bold uppercase tracking-wider opacity-75">
+                          <p className="text-xs font-semibold opacity-75">
                             Release to hide card
                           </p>
                         </div>
@@ -1126,14 +1110,14 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                 <div className="md:col-span-7 space-y-5">
                   <div className="p-6 rounded-2xl bg-[#141312] border border-[#2B2825] flex flex-col sm:flex-row items-center justify-between gap-6">
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#E26D27]">
+                      <p className="text-xs font-semibold text-[#E26D27]">
                         Round {room.roundNumber}
                         {room.settings.totalRounds > 0
                           ? ` of ${room.settings.totalRounds}`
                           : ''}{' '}
                         · Live Table
                       </p>
-                      <h2 className="mt-1 text-3xl font-extrabold font-display text-[#F4EBDD]">
+                      <h2 className="mt-1 text-3xl font-semibold font-display text-[#F4EBDD]">
                         WHO DEY LIE?
                       </h2>
                       <p className="mt-1 text-sm text-[#B6ABA0]">
@@ -1141,7 +1125,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                       </p>
 
                       {isHost && room.settings.roundTimerSeconds > 0 && (
-                        <div className="mt-4 flex flex-wrap gap-2.5">
+                        <div className="mt-4 flex flex-wrap gap-3">
                           <button
                             onClick={() =>
                               onSendAction({ type: 'room:toggle_pause' })
@@ -1177,7 +1161,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                       {activePlayers.map((p) => (
                         <div
                           key={p.id}
-                          className="px-3.5 py-2 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD]"
+                          className="px-4 py-2 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD]"
                         >
                           {p.displayName}
                           {p.id === myPlayerId && (
@@ -1192,7 +1176,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                   {isHost && (
                     <div className="p-5 rounded-2xl bg-[#141312] border border-[#E26D27] flex flex-col sm:flex-row items-center justify-between gap-4">
                       <div>
-                        <p className="font-bold font-display text-[#F4EBDD]">
+                        <p className="font-semibold font-display text-[#F4EBDD]">
                           Ready to vote early?
                         </p>
                         <p className="text-xs text-[#B6ABA0]">
@@ -1203,7 +1187,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                         onClick={() =>
                           onSendAction({ type: 'room:end_early_to_voting' })
                         }
-                        className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-sm flex items-center justify-center gap-2 hover:bg-[#F07E38] cursor-pointer whitespace-nowrap"
+                        className="w-full sm:w-auto min-h-[48px] px-5 py-3 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#F07E38] cursor-pointer whitespace-nowrap"
                       >
                         <Flag className="w-4 h-4" />
                         <span>End Game Early → Voting</span>
@@ -1219,14 +1203,14 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
               <div className="p-6 sm:p-8 rounded-2xl bg-[#141312] border border-[#2B2825]">
                 <div className="flex items-center justify-between gap-4 mb-6">
                   <div>
-                    <p className="text-xs font-bold text-[#E26D27]">
+                    <p className="text-xs font-semibold text-[#E26D27]">
                       {room.revoteCandidates
-                        ? 'Tie-Break Revote!'
+                        ? 'Tie-break revote'
                         : votePickLimit > 1
                         ? `Multi-Oniro Round · Pick ${votePickLimit} Suspects`
-                        : 'WHO DEY LIE?'}
+                        : 'Who dey lie?'}
                     </p>
-                    <h2 className="text-2xl sm:text-3xl font-extrabold font-display text-[#F4EBDD]">
+                    <h2 className="text-2xl sm:text-3xl font-semibold font-display text-[#F4EBDD]">
                       {votePickLimit > 1
                         ? 'Pick 2 Suspects'
                         : 'Cast Your Secret Vote'}
@@ -1255,8 +1239,8 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                   </div>
                 ) : hasVoted ? (
                   <div className="p-6 rounded-2xl bg-[#0A0A09] border border-[#E26D27] text-center">
-                    <p className="text-lg font-bold font-display text-[#E26D27]">
-                      {votePickLimit > 1 ? 'Both votes locked in!' : 'Vote locked in!'}
+                    <p className="text-lg font-semibold font-display text-[#E26D27]">
+                      {votePickLimit > 1 ? 'Both votes locked in' : 'Vote locked in'}
                     </p>
                     <p className="mt-1 text-sm text-[#B6ABA0]">
                       Waiting for the rest of the squad ({room.votedPlayerIds.length}/{connectedActiveCount})...
@@ -1264,7 +1248,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <div className="space-y-2.5">
+                    <div className="space-y-3">
                       {eligibleVoteCandidates.map((candidate) => {
                         const isPicked = selectedVoteTargets.includes(candidate.id);
                         return (
@@ -1289,24 +1273,24 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                                 return [...prev.slice(1), candidate.id];
                               });
                             }}
-                            className={`w-full min-h-[56px] px-4 py-3 rounded-xl border flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                            className={`w-full min-h-12 px-4 py-3 rounded-xl border flex items-center justify-between gap-3 cursor-pointer transition-colors ${
                               isPicked
                                 ? 'bg-[#E26D27] border-[#F07E38] text-[#0A0A09]'
                                 : 'bg-[#0A0A09] border-[#2B2825] hover:border-[#E26D27] text-[#F4EBDD]'
                             }`}
                           >
-                            <span className="font-bold text-base">
+                            <span className="font-semibold text-base">
                               {candidate.displayName}
                             </span>
                             <span
-                              className={`text-xs font-extrabold ${
+                              className={`text-xs font-semibold ${
                                 isPicked ? 'text-[#0A0A09]' : 'text-[#E26D27]'
                               }`}
                             >
                               {votePickLimit > 1
                                 ? isPicked
-                                  ? 'Selected ✓'
-                                  : 'Select Suspect'
+                                  ? <span className="inline-flex items-center gap-1"><Check className="w-4 h-4" aria-hidden="true" />Selected</span>
+                                  : 'Select'
                                 : 'Accuse'}
                             </span>
                           </button>
@@ -1325,7 +1309,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                             targetIds: selectedVoteTargets,
                           });
                         }}
-                        className="w-full min-h-[54px] px-6 py-3.5 rounded-xl bg-[#F4EBDD] text-[#0A0A09] font-extrabold text-base hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                        className="w-full min-h-12 px-6 py-4 rounded-xl bg-[#F4EBDD] text-[#0A0A09] font-semibold text-base hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
                       >
                         {selectedVoteTargets.length >= votePickLimit
                           ? `Lock In ${votePickLimit} Votes`
@@ -1349,10 +1333,10 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                     compact
                   />
                 </div>
-                <p className="text-xs font-bold uppercase tracking-widest text-[#E26D27]">
+                <p className="text-xs font-semibold text-[#E26D27]">
                   Suspect Voted Out
                 </p>
-                <h2 className="text-3xl font-extrabold font-display text-[#F4EBDD]">
+                <h2 className="text-3xl font-semibold font-display text-[#F4EBDD]">
                   {caughtPlayer.displayName} — Final Guess
                 </h2>
 
@@ -1377,11 +1361,11 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                         value={finalGuess}
                         onChange={(e) => setFinalGuess(e.target.value)}
                         placeholder="Type the secret word..."
-                        className="w-full px-4 py-3.5 rounded-xl bg-[#0A0A09] border border-[#E26D27] text-base text-[#F4EBDD]"
+                        className="w-full px-4 py-4 rounded-xl bg-[#0A0A09] border border-[#E26D27] text-base text-[#F4EBDD]"
                       />
                       <button
                         type="submit"
-                        className="w-full min-h-[52px] px-6 py-3.5 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-base cursor-pointer"
+                        className="w-full min-h-[52px] px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-base cursor-pointer"
                       >
                         Submit Word Guess
                       </button>
@@ -1416,16 +1400,16 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
           >
             {/* Optional Voice Bar during Active Phases */}
             {room.phase !== 'LOBBY' && (
-              <div className="p-4 rounded-2xl bg-[#141312] border border-[#2B2825] space-y-2.5">
+              <div className="p-4 rounded-2xl bg-[#141312] border border-[#2B2825] space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#F4EBDD]">
+                  <span className="text-xs font-semibold text-[#F4EBDD]">
                     Voice Chat ({voiceList.length} live)
                   </span>
                   {voiceActive ? (
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={handleToggleVoiceMute}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#0A0A09] border border-[#2B2825] text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-[#0A0A09] border border-[#2B2825] text-xs font-semibold flex items-center gap-1 cursor-pointer"
                       >
                         {voiceMuted ? (
                           <MicOff className="w-3.5 h-3.5 text-[#FF7A66]" />
@@ -1436,7 +1420,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                       </button>
                       <button
                         onClick={handleLeaveVoice}
-                        className="px-2.5 py-1.5 rounded-lg bg-[#2D140E] text-[#FF7A66] text-xs font-bold cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-[#2D140E] text-[#FF7A66] text-xs font-semibold cursor-pointer"
                       >
                         Leave
                       </button>
@@ -1444,7 +1428,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                   ) : (
                     <button
                       onClick={handleJoinVoice}
-                      className="px-3 py-1.5 rounded-lg bg-[#E26D27] text-[#0A0A09] text-xs font-extrabold flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-[#E26D27] text-[#0A0A09] text-xs font-semibold flex items-center gap-1 cursor-pointer"
                     >
                       <Mic className="w-3.5 h-3.5" />
                       <span>Join Mic</span>
@@ -1463,14 +1447,15 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                 Quick Reactions
               </p>
               <div className="grid grid-cols-6 gap-1.5">
-                {REACTION_EMOJIS.map((em) => (
+                {REACTIONS.map(({ key, label, Icon }) => (
                   <button
-                    key={em}
+                    key={key}
                     type="button"
-                    onClick={() => handleSendReaction(em)}
+                    aria-label={label}
+                    onClick={() => handleSendReaction(key)}
                     className="min-h-[40px] rounded-xl bg-[#0A0A09] border border-[#2B2825] hover:border-[#E26D27] text-lg flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
                   >
-                    {em}
+                    <Icon className="w-5 h-5 text-[#B6ABA0]" />
                   </button>
                 ))}
               </div>
@@ -1479,7 +1464,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
             {/* Live Table Chat */}
             <div className="rounded-2xl bg-[#141312] border border-[#2B2825] flex flex-col h-[420px]">
               <div className="px-4 py-3 border-b border-[#2B2825] flex items-center justify-between">
-                <span className="text-sm font-bold font-display flex items-center gap-2">
+                <span className="text-sm font-semibold font-display flex items-center gap-2">
                   <MessageSquare className="w-4 h-4 text-[#E26D27]" />
                   <span>Room Chat</span>
                 </span>
@@ -1488,18 +1473,18 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                 </span>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
+              <div className="flex-1 overflow-y-auto p-4 space-y-3">
                 {chatMessages.map((msg) => (
                   <div
                     key={msg.id}
                     className={`text-xs leading-relaxed ${
                       msg.isSystem
-                        ? 'text-[#E26D27] italic'
-                        : 'p-2.5 rounded-xl bg-[#0A0A09] border border-[#2B2825]'
+                        ? 'text-[#E26D27] '
+                        : 'p-3 rounded-xl bg-[#0A0A09] border border-[#2B2825]'
                     }`}
                   >
                     {!msg.isSystem && (
-                      <span className="font-bold text-[#E26D27] mr-1.5">
+                      <span className="font-semibold text-[#E26D27] mr-1.5">
                         {msg.senderName}:
                       </span>
                     )}
@@ -1521,7 +1506,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                   onChange={(e) => setChatInput(e.target.value)}
                   maxLength={240}
                   placeholder="Drop a message or clue..."
-                  className="flex-1 px-3 py-2.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs text-[#F4EBDD] placeholder:text-[#787166] focus:outline-none focus:border-[#E26D27]"
+                  className="flex-1 px-3 py-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs text-[#F4EBDD] placeholder:text-[#787166] focus:outline-none focus:border-[#E26D27]"
                 />
                 <button
                   type="submit"

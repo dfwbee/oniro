@@ -1,17 +1,7 @@
+import Wordmark from './Wordmark';
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import {
-  ArrowLeft,
-  Check,
-  Flag,
-  Pause,
-  Play,
-  RotateCcw,
-  Settings,
-  Trophy,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
+import { ArrowLeft, Check, Flag, Pause, Play, RotateCcw, Settings, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { TRIVIA_BANK } from '../data/triviaBank';
 import { getCategoryName } from '../data/wordBank';
 import {
@@ -555,15 +545,15 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
               soundFX.stopVotingTick();
               onExitToSetup();
             }}
-            className="min-h-[40px] px-2.5 rounded-lg text-sm text-[#B6ABA0] hover:text-[#F4EBDD] flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[40px] px-3 rounded-lg text-sm text-[#B6ABA0] hover:text-[#F4EBDD] flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Exit</span>
           </button>
 
           <div className="text-center">
-            <span className="font-display font-extrabold text-base text-[#F4EBDD]">
-              ONIRO
+            <span className="font-display font-semibold text-base text-[#F4EBDD]">
+              <Wordmark />
             </span>
             <span className="text-xs text-[#B6ABA0] ml-2 font-mono-nums">
               Round {roundNumber}
@@ -574,7 +564,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
           <div className="flex items-center gap-1.5">
             <button
               onClick={onOpenSettings}
-              className="min-h-[38px] px-2.5 rounded-lg bg-[#141312] border border-[#2B2825] text-xs font-bold text-[#F4EBDD] hover:border-[#E26D27] flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[38px] px-3 rounded-lg bg-[#141312] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] hover:border-[#E26D27] flex items-center gap-1.5 cursor-pointer"
               aria-label="Audio settings"
             >
               <Settings className="w-4 h-4 text-[#E26D27]" />
@@ -606,14 +596,14 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
         {/* 1. PREPARING SCREEN */}
         {phase === 'PREPARING' && (
           <div className="max-w-lg mx-auto p-6 sm:p-8 rounded-3xl bg-[#141312] border border-[#2B2825] text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#E26D27]">
+            <p className="text-xs font-semibold text-[#E26D27]">
               {isTriviaMode
                 ? 'Na Who Sabi? · Nigerian Trivia'
                 : settings.gameMode === 'family_wahala'
                 ? 'Family Wahala Edition'
                 : 'Pass the Phone'}
             </p>
-            <h1 className="mt-2 text-3xl font-extrabold font-display text-[#F4EBDD]">
+            <h1 className="mt-2 text-3xl font-semibold font-display text-[#F4EBDD]">
               Everybody don ready?
             </h1>
             <p className="mt-2 text-sm text-[#B6ABA0]">
@@ -635,7 +625,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
               onClick={() =>
                 setPhase(isTriviaMode ? 'TRIVIA_QUESTION' : 'CARD_DISTRIBUTION')
               }
-              className="mt-6 w-full min-h-[54px] px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-base hover:bg-[#F07E38] transition-colors cursor-pointer"
+              className="mt-6 w-full min-h-12 px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-base hover:bg-[#F07E38] transition-colors cursor-pointer"
             >
               {isTriviaMode ? 'Start Trivia Round' : 'Deal Cards'}
             </button>
@@ -647,21 +637,21 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
           <div className="max-w-xl mx-auto">
             {!triviaTurnStarted ? (
               <div className="p-7 sm:p-9 rounded-3xl bg-[#141312] border border-[#E26D27] text-center">
-                <p className="text-xs font-bold uppercase tracking-widest text-[#E26D27]">
+                <p className="text-xs font-semibold text-[#E26D27]">
                   Na Who Sabi? · Player {triviaTurnIndex + 1} of {players.length}
                 </p>
-                <h2 className="mt-2 text-4xl font-extrabold font-display text-[#F4EBDD]">
+                <h2 className="mt-2 text-4xl font-semibold font-display text-[#F4EBDD]">
                   {currentTriviaPlayer.displayName}
                 </h2>
                 <p className="mt-2 text-sm text-[#B6ABA0]">
-                  Hold your own phone! Tap below when you are ready for your {settings.triviaTimerSeconds || 20}s Nigerian trivia question.
+                  Hold your own phone. Tap below when you are ready for your {settings.triviaTimerSeconds || 20}s Nigerian trivia question.
                 </p>
                 <button
                   onClick={() => {
                     setTriviaTimeLeft(settings.triviaTimerSeconds || 20);
                     setTriviaTurnStarted(true);
                   }}
-                  className="mt-6 w-full min-h-[54px] px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-base hover:bg-[#F07E38] cursor-pointer"
+                  className="mt-6 w-full min-h-12 px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-base hover:bg-[#F07E38] cursor-pointer"
                 >
                   Reveal My Question
                 </button>
@@ -670,7 +660,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
               <div className="p-6 sm:p-8 rounded-3xl bg-[#141312] border border-[#2B2825] space-y-6">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#E26D27]">
+                    <p className="text-xs font-semibold text-[#E26D27]">
                       {currentTriviaPlayer.displayName} · {triviaQuestion.category}
                     </p>
                     <p className="text-xs text-[#B6ABA0] mt-0.5">
@@ -684,18 +674,18 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                   />
                 </div>
 
-                <h2 className="text-2xl sm:text-3xl font-extrabold font-display text-[#F4EBDD] leading-snug">
+                <h2 className="text-2xl sm:text-3xl font-semibold font-display text-[#F4EBDD] leading-snug">
                   {triviaQuestion.question}
                 </h2>
 
-                <div className="space-y-2.5">
+                <div className="space-y-3">
                   {triviaQuestion.options.map((opt, idx) => (
                     <button
                       key={opt}
                       onClick={() => handleSelectTriviaOption(idx)}
-                      className="w-full min-h-[54px] px-4 py-3.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] hover:border-[#E26D27] hover:bg-[#1E1C1A] text-left font-semibold text-base text-[#F4EBDD] flex items-center gap-3 cursor-pointer transition-colors"
+                      className="w-full min-h-12 px-4 py-4 rounded-xl bg-[#0A0A09] border border-[#2B2825] hover:border-[#E26D27] hover:bg-[#1E1C1A] text-left font-semibold text-base text-[#F4EBDD] flex items-center gap-3 cursor-pointer transition-colors"
                     >
-                      <span className="w-7 h-7 rounded-lg bg-[#141312] border border-[#2B2825] text-xs font-mono-nums font-bold text-[#E26D27] flex items-center justify-center shrink-0">
+                      <span className="w-7 h-7 rounded-lg bg-[#141312] border border-[#2B2825] text-xs font-mono-nums font-semibold text-[#E26D27] flex items-center justify-center shrink-0">
                         {String.fromCharCode(65 + idx)}
                       </span>
                       <span>{opt}</span>
@@ -707,7 +697,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
           </div>
         )}
 
-        {/* NA WHO SABI? TRIVIA REVEAL + "PASS AM ABEG. NEXT PLAYER!" */}
+        {/* NA WHO SABI? TRIVIA REVEAL + "Pass am abeg. Next player" */}
         {isTriviaMode && phase === 'TRIVIA_REVEAL' && currentTriviaPlayer && (
           <div className="max-w-xl mx-auto space-y-4">
             <div
@@ -718,19 +708,19 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
               }`}
             >
               <p
-                className={`text-xs font-bold uppercase tracking-widest ${
+                className={`text-xs font-semibold ${
                   triviaSelectedOption === triviaQuestion.correctIndex
                     ? 'text-[#B84F14]'
                     : 'text-[#E26D27]'
                 }`}
               >
                 {triviaSelectedOption === -1
-                  ? 'Time Up!'
+                  ? 'Time up'
                   : triviaSelectedOption === triviaQuestion.correctIndex
-                  ? 'Correct! You Too Sabi!'
-                  : 'Omo! Not Quite!'}
+                  ? 'Correct. You too sabi'
+                  : 'Omo, not quite'}
               </p>
-              <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold font-display">
+              <h2 className="mt-2 text-2xl sm:text-3xl font-semibold font-display">
                 Answer: {triviaQuestion.options[triviaQuestion.correctIndex]}
               </h2>
               <p
@@ -746,8 +736,8 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
 
             {triviaTurnIndex + 1 < players.length && (
               <div className="p-4 rounded-2xl bg-[#141312] border border-[#E26D27] text-center">
-                <p className="text-lg font-extrabold font-display text-[#E26D27]">
-                  PASS AM ABEG. NEXT PLAYER!
+                <p className="text-lg font-semibold font-display text-[#E26D27]">
+                  Pass am abeg. Next player
                 </p>
                 <p className="text-xs text-[#B6ABA0] mt-0.5">
                   Hand the phone to {players[triviaTurnIndex + 1].displayName}
@@ -757,7 +747,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
 
             <button
               onClick={handleTriviaNextPlayer}
-              className="w-full min-h-[54px] px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-base hover:bg-[#F07E38] cursor-pointer"
+              className="w-full min-h-12 px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-base hover:bg-[#F07E38] cursor-pointer"
             >
               {triviaTurnIndex + 1 < players.length
                 ? `Pass to ${players[triviaTurnIndex + 1].displayName}`
@@ -770,19 +760,19 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
         {isTriviaMode && phase === 'RESULTS' && (
           <div className="max-w-2xl mx-auto space-y-6">
             <div className="p-6 sm:p-8 rounded-2xl bg-[#F4EBDD] text-[#0A0A09]">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#B84F14]">
+              <p className="text-xs font-semibold text-[#B84F14]">
                 Na Who Sabi? · Round {roundNumber}
                 {settings.totalRounds > 0 ? ` of ${settings.totalRounds}` : ''}
               </p>
-              <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold font-display">
+              <h2 className="mt-2 text-3xl sm:text-4xl font-semibold font-display">
                 {isSeriesComplete
                   ? `Trivia Champion: ${[...players].sort((a, b) => b.score - a.score)[0]?.displayName}!`
-                  : 'Round Complete — Check Who Sabi Pass!'}
+                  : 'Round complete: check who sabi pass'}
               </h2>
             </div>
 
             <div className="p-5 sm:p-6 rounded-2xl bg-[#141312] border border-[#2B2825]">
-              <h3 className="text-lg font-bold font-display mb-3 flex items-center gap-2">
+              <h3 className="text-lg font-semibold font-display mb-3 flex items-center gap-2">
                 <Trophy className="w-4 h-4 text-[#E26D27]" />
                 <span>Squad Trivia Scoreboard</span>
               </h3>
@@ -794,7 +784,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                       key={p.id}
                       className="p-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] flex items-center justify-between"
                     >
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-3">
                         <span className="w-5 text-xs font-mono-nums text-[#B6ABA0]">
                           #{idx + 1}
                         </span>
@@ -802,13 +792,13 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                           {p.displayName}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-3">
                         {(triviaPointsThisRound[p.id] || 0) > 0 && (
-                          <span className="text-xs font-mono-nums font-bold text-[#F4EBDD]">
+                          <span className="text-xs font-mono-nums font-semibold text-[#F4EBDD]">
                             +{triviaPointsThisRound[p.id]}
                           </span>
                         )}
-                        <span className="font-mono-nums font-bold text-base text-[#E26D27]">
+                        <span className="font-mono-nums font-semibold text-base text-[#E26D27]">
                           {p.score} pts
                         </span>
                       </div>
@@ -822,7 +812,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                 onClick={() =>
                   prepareNewRound(isSeriesComplete ? 1 : roundNumber + 1, usedWordIds)
                 }
-                className="flex-1 min-h-[52px] px-6 py-3.5 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-base flex items-center justify-center gap-2 hover:bg-[#F07E38] cursor-pointer"
+                className="flex-1 min-h-[52px] px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-base flex items-center justify-center gap-2 hover:bg-[#F07E38] cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>
@@ -831,7 +821,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
               </button>
               <button
                 onClick={onExitToSetup}
-                className="min-h-[52px] px-6 py-3.5 rounded-xl bg-[#141312] border border-[#2B2825] text-[#F4EBDD] font-semibold text-base cursor-pointer"
+                className="min-h-[52px] px-6 py-4 rounded-xl bg-[#141312] border border-[#2B2825] text-[#F4EBDD] font-semibold text-base cursor-pointer"
               >
                 Change Settings
               </button>
@@ -882,10 +872,10 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
               {!isHoldingCard ? (
                 <div className="relative z-10 flex flex-col justify-between flex-1">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-[#E26D27]">
-                      {hasPeekedCard ? 'Card Picked ✓' : 'Unopened Card'}
+                    <p className="text-xs font-semibold text-[#E26D27]">
+                      {hasPeekedCard ? <span className="inline-flex items-center gap-1"><Check className="w-4 h-4" aria-hidden="true" />Card picked</span> : 'Unopened card'}
                     </p>
-                    <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold font-display text-[#F4EBDD] truncate">
+                    <h2 className="mt-2 text-3xl sm:text-4xl font-semibold font-display text-[#F4EBDD] truncate">
                       {currentDistPlayer.displayName}
                     </h2>
                   </div>
@@ -898,7 +888,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                           : 'bg-[#0A0A09] border-[#2B2825]'
                       }`}
                     >
-                      <p className="text-base font-extrabold font-display text-[#F4EBDD]">
+                      <p className="text-base font-semibold font-display text-[#F4EBDD]">
                         {hasPeekedCard
                           ? 'Card Picked — Hold again to re-peek'
                           : 'Hold the card to reveal'}
@@ -908,21 +898,21 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
 
                   <p className="text-xs font-medium text-[#B6ABA0]">
                     {hasPeekedCard
-                      ? 'PASS AM ABEG. NEXT PLAYER!'
+                      ? 'Pass am abeg. Next player'
                       : 'Make sure nobody else is looking'}
                   </p>
                 </div>
               ) : (
                 <div className="relative z-10 flex flex-col justify-between flex-1">
-                  <div className="flex items-center justify-between text-xs font-bold uppercase tracking-widest">
+                  <div className="flex items-center justify-between text-xs font-semibold">
                     <span>{currentDistPlayer.displayName}</span>
-                    <span>ONIRO</span>
+                    <Wordmark />
                   </div>
 
                   {currentSecret?.role === 'oniro' ? (
                     <div className="my-auto py-6">
-                      <h2 className="text-4xl font-extrabold font-display text-[#0A0A09]">
-                        YOU BE ONIRO
+                      <h2 className="text-4xl font-semibold font-display text-[#0A0A09]">
+                        You be Oniro
                       </h2>
                       <p className="mt-2 text-sm font-medium text-[#1D1712]">
                         You no get the secret word. Blend in and bluff!
@@ -930,7 +920,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                       {currentSecret.hint ? (
                         <div className="mt-6 p-4 rounded-2xl bg-[#0A0A09] text-[#F4EBDD]">
                           <p className="text-xs text-[#B6ABA0]">Your Easy Hint</p>
-                          <p className="mt-1 text-xl font-bold font-display text-[#E26D27]">
+                          <p className="mt-1 text-xl font-semibold font-display text-[#E26D27]">
                             {currentSecret.hint}
                           </p>
                         </div>
@@ -942,17 +932,17 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                         </div>
                       )}
                       {currentSecret.allies && currentSecret.allies.length > 0 && (
-                        <p className="mt-4 text-xs font-bold text-[#0A0A09]">
+                        <p className="mt-4 text-xs font-semibold text-[#0A0A09]">
                           Fellow Oniro: {currentSecret.allies.join(', ')}
                         </p>
                       )}
                     </div>
                   ) : (
                     <div className="my-auto py-6">
-                      <p className="text-xs font-semibold uppercase tracking-widest text-[#B84F14]">
-                        Your Secret Word
+                      <p className="text-xs font-semibold text-[#0A0A09]/70">
+                        Your secret word
                       </p>
-                      <h2 className="mt-2 text-4xl font-extrabold font-display text-[#0A0A09] text-balance">
+                      <h2 className="mt-2 text-4xl font-semibold font-display text-[#0A0A09] text-balance">
                         {currentSecret?.word}
                       </h2>
                       <p className="mt-4 text-sm text-[#3F3A34]">
@@ -960,8 +950,8 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                       </p>
 
                       {currentSecret?.specialRoleTitle && (
-                        <div className="mt-5 p-3.5 rounded-2xl bg-[#0A0A09] text-[#F4EBDD]">
-                          <p className="text-xs font-bold text-[#E26D27]">
+                        <div className="mt-5 p-4 rounded-2xl bg-[#0A0A09] text-[#F4EBDD]">
+                          <p className="text-xs font-semibold text-[#E26D27]">
                             Special Role: {currentSecret.specialRoleTitle}
                           </p>
                           <p className="mt-1 text-xs text-[#B6ABA0]">
@@ -972,28 +962,28 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                     </div>
                   )}
 
-                  <p className="text-xs font-bold uppercase tracking-wider opacity-75">
+                  <p className="text-xs font-semibold opacity-75">
                     Release finger to hide card
                   </p>
                 </div>
               )}
             </motion.div>
 
-            {/* Show "PASS AM ABEG. NEXT PLAYER!" ONLY AFTER Card Has Been Revealed / Picked */}
+            {/* Show "Pass am abeg. Next player" ONLY AFTER Card Has Been Revealed / Picked */}
             {hasPeekedCard ? (
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-4 space-y-2.5"
+                className="mt-4 space-y-3"
               >
                 {distIndex + 1 < players.length && (
-                  <p className="text-center text-sm font-extrabold font-display tracking-wide text-[#E26D27]">
-                    PASS AM ABEG. NEXT PLAYER!
+                  <p className="text-center text-sm font-semibold font-display text-[#E26D27]">
+                    Pass am abeg. Next player
                   </p>
                 )}
                 <button
                   onClick={handleHideAndPass}
-                  className="w-full min-h-[54px] px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-base flex items-center justify-center gap-2 hover:bg-[#F07E38] transition-colors cursor-pointer"
+                  className="w-full min-h-12 px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-base flex items-center justify-center gap-2 hover:bg-[#F07E38] transition-colors cursor-pointer"
                 >
                   <Check className="w-5 h-5" />
                   <span>
@@ -1014,7 +1004,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
         {/* 2B. ALL CARDS DISTRIBUTED CONFIRMATION */}
         {phase === 'CARD_DISTRIBUTION' && allCardsDistributed && (
           <div className="max-w-lg mx-auto p-7 sm:p-9 rounded-3xl bg-[#F4EBDD] text-[#0A0A09] text-center">
-            <h2 className="text-3xl font-extrabold font-display">
+            <h2 className="text-3xl font-semibold font-display">
               Everybody don collect their cards. Make the wahala begin!
             </h2>
             <p className="mt-3 text-sm text-[#3F3A34]">
@@ -1022,7 +1012,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
             </p>
             <button
               onClick={handleStartRoundDiscussion}
-              className="mt-7 w-full min-h-[54px] px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-base hover:bg-[#F07E38] transition-colors cursor-pointer"
+              className="mt-7 w-full min-h-12 px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-base hover:bg-[#F07E38] transition-colors cursor-pointer"
             >
               START GAME
             </button>
@@ -1034,12 +1024,12 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
           <div className="max-w-2xl mx-auto space-y-5">
             <div className="p-6 sm:p-8 rounded-3xl bg-[#141312] border border-[#2B2825] flex flex-col sm:flex-row items-center justify-between gap-6">
               <div className="text-center sm:text-left">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#E26D27]">
+                <p className="text-xs font-semibold text-[#E26D27]">
                   Round {roundNumber}
                   {extraRoundsUsed > 0 ? ` · Extra Round ${extraRoundsUsed}` : ''} ·{' '}
                   {getCategoryName(currentWord.category, settings.customCategories)}
                 </p>
-                <h2 className="mt-1.5 text-3xl sm:text-4xl font-extrabold font-display text-[#F4EBDD]">
+                <h2 className="mt-1.5 text-3xl sm:text-4xl font-semibold font-display text-[#F4EBDD]">
                   Drop Clues & Find the Liar
                 </h2>
                 <p className="mt-2 text-sm text-[#B6ABA0] max-w-md">
@@ -1073,7 +1063,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
             {/* End Game Early to Voting CTA */}
             <div className="p-5 sm:p-6 rounded-2xl bg-[#141312] border border-[#E26D27] flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
-                <p className="font-bold font-display text-lg text-[#F4EBDD]">
+                <p className="font-semibold font-display text-lg text-[#F4EBDD]">
                   Done giving clues?
                 </p>
                 <p className="text-xs sm:text-sm text-[#B6ABA0]">
@@ -1082,7 +1072,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
               </div>
               <button
                 onClick={() => enterVotingPhase(true)}
-                className="w-full sm:w-auto min-h-[50px] px-6 py-3 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-sm flex items-center justify-center gap-2 hover:bg-[#F07E38] cursor-pointer whitespace-nowrap"
+                className="w-full sm:w-auto min-h-[50px] px-6 py-3 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#F07E38] cursor-pointer whitespace-nowrap"
               >
                 <Flag className="w-4 h-4" />
                 <span>End Game Early → Voting</span>
@@ -1096,13 +1086,13 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
           <div className="max-w-lg mx-auto space-y-5">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#E26D27]">
+                <p className="text-xs font-semibold text-[#E26D27]">
                   Vote Out Loud ·{' '}
                   {votePickLimit > 1
                     ? `Pick ${votePickLimit} Suspects`
                     : 'Pick 1 Suspect'}
                 </p>
-                <h2 className="text-2xl sm:text-3xl font-extrabold font-display text-[#F4EBDD]">
+                <h2 className="text-2xl sm:text-3xl font-semibold font-display text-[#F4EBDD]">
                   Who Be The Oniro?
                 </h2>
               </div>
@@ -1119,17 +1109,17 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm text-[#B6ABA0]">
                   {votePickLimit > 1
-                    ? 'Multiple Oniros dey this round! Argue out loud and pick 2 suspects below.'
-                    : 'Argue and vote out loud! Settle on who the squad thinks is lying, then tap their name below.'}
+                    ? 'Multiple Oniros dey this round. Argue out loud and pick 2 suspects below.'
+                    : 'Argue and vote out loud. Settle on who the squad thinks is lying, then tap their name below.'}
                 </p>
                 {votePickLimit > 1 && (
-                  <span className="shrink-0 text-xs font-mono-nums font-bold px-2.5 py-1 rounded-lg bg-[#0A0A09] border border-[#E26D27] text-[#E26D27]">
+                  <span className="shrink-0 text-xs font-mono-nums font-semibold px-3 py-1 rounded-lg bg-[#0A0A09] border border-[#E26D27] text-[#E26D27]">
                     {selectedSuspectIds.length}/{votePickLimit}
                   </span>
                 )}
               </div>
 
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {players.map((candidate) => {
                   const isPicked = selectedSuspectIds.includes(candidate.id);
                   return (
@@ -1150,21 +1140,21 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                           return [...prev.slice(1), candidate.id];
                         });
                       }}
-                      className={`w-full min-h-[56px] px-4 py-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-all cursor-pointer ${
+                      className={`w-full min-h-12 px-4 py-3 rounded-xl border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
                         isPicked
                           ? 'bg-[#E26D27] border-[#F07E38] text-[#0A0A09]'
                           : 'bg-[#0A0A09] border-[#2B2825] hover:border-[#E26D27] text-[#F4EBDD]'
                       }`}
                     >
-                      <span className="font-bold text-base">
+                      <span className="font-semibold text-base">
                         {candidate.displayName}
                       </span>
                       <span
-                        className={`text-xs font-extrabold ${
+                        className={`text-xs font-semibold ${
                           isPicked ? 'text-[#0A0A09]' : 'text-[#E26D27]'
                         }`}
                       >
-                        {isPicked ? 'Selected ✓' : 'Pick Suspect'}
+                        {isPicked ? <span className="inline-flex items-center gap-1"><Check className="w-4 h-4" aria-hidden="true" />Selected</span> : 'Pick'}
                       </span>
                     </button>
                   );
@@ -1175,7 +1165,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                 type="button"
                 disabled={selectedSuspectIds.length < votePickLimit}
                 onClick={() => handleLockOutLoudAccusation(selectedSuspectIds)}
-                className="w-full min-h-[54px] px-6 py-4 rounded-xl bg-[#F4EBDD] text-[#0A0A09] font-extrabold text-base hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                className="w-full min-h-12 px-6 py-4 rounded-xl bg-[#F4EBDD] text-[#0A0A09] font-semibold text-base hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 {selectedSuspectIds.length >= votePickLimit
                   ? `Confirm ${votePickLimit > 1 ? '2 Suspects' : 'Accusation'}: ${selectedSuspectPlayers
@@ -1199,10 +1189,10 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
             className="max-w-lg mx-auto p-6 sm:p-8 rounded-3xl bg-[#141312] border border-[#E26D27] text-center space-y-5"
           >
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#E26D27]">
-                {missedTimedOut ? 'Time Up!' : 'Wrong Suspect!'}
+              <p className="text-xs font-semibold text-[#E26D27]">
+                {missedTimedOut ? 'Time up' : 'Wrong suspect'}
               </p>
-              <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold font-display text-[#F4EBDD]">
+              <h2 className="mt-2 text-3xl sm:text-4xl font-semibold font-display text-[#F4EBDD]">
                 Una no get sharp eye, Oniro don go!
               </h2>
               <p className="mt-2 text-sm sm:text-base text-[#B6ABA0]">
@@ -1211,8 +1201,8 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                   : wrongAccusedPlayers.length > 1
                   ? `Neither ${wrongAccusedPlayers
                       .map((p) => p.displayName)
-                      .join(' nor ')} is the Oniro!`
-                  : `${wrongAccusedPlayers[0]?.displayName} is innocent — not the Oniro!`}
+                      .join(' nor ')} is the Oniro`
+                  : `${wrongAccusedPlayers[0]?.displayName} is innocent — not the Oniro`}
               </p>
             </div>
 
@@ -1224,14 +1214,14 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
               <button
                 type="button"
                 onClick={handlePlayOneMoreRound}
-                className="w-full min-h-[54px] px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-base hover:bg-[#F07E38] transition-colors cursor-pointer"
+                className="w-full min-h-12 px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-base hover:bg-[#F07E38] transition-colors cursor-pointer"
               >
-                Play One More Round to Catch the Oniro
+                Play one more round to catch the Oniro
               </button>
               <button
                 type="button"
                 onClick={handleRevealOniroAfterMiss}
-                className="w-full min-h-[52px] px-6 py-3.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-[#F4EBDD] font-bold text-base hover:border-[#F4EBDD] transition-colors cursor-pointer"
+                className="w-full min-h-[52px] px-6 py-4 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-[#F4EBDD] font-semibold text-base hover:border-[#F4EBDD] transition-colors cursor-pointer"
               >
                 See Who The Oniro Is
               </button>
@@ -1249,10 +1239,10 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                 compact
               />
             </div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#E26D27]">
+            <p className="text-xs font-semibold text-[#E26D27]">
               Suspect Voted Out
             </p>
-            <h2 className="text-3xl font-extrabold font-display text-[#F4EBDD]">
+            <h2 className="text-3xl font-semibold font-display text-[#F4EBDD]">
               {caughtPlayer.displayName} — Final Guess
             </h2>
             <p className="text-sm text-[#B6ABA0]">
@@ -1272,11 +1262,11 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                 value={finalGuessInput}
                 onChange={(e) => setFinalGuessInput(e.target.value)}
                 placeholder="Type the secret word..."
-                className="w-full px-4 py-3.5 rounded-xl bg-[#0A0A09] border border-[#E26D27] text-base text-[#F4EBDD] placeholder:text-[#787166] focus:outline-none"
+                className="w-full px-4 py-4 rounded-xl bg-[#0A0A09] border border-[#E26D27] text-base text-[#F4EBDD] placeholder:text-[#787166] focus:outline-none"
               />
               <button
                 type="submit"
-                className="w-full min-h-[52px] px-6 py-3.5 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-base hover:bg-[#F07E38] transition-colors cursor-pointer"
+                className="w-full min-h-[52px] px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-base hover:bg-[#F07E38] transition-colors cursor-pointer"
               >
                 Submit Word Guess
               </button>

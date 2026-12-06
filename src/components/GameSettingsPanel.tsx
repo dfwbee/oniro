@@ -50,7 +50,7 @@ const MODES: Array<{ id: GameMode; label: string; desc: string }> = [
   {
     id: 'na_who_sabi',
     label: 'Na Who Sabi?',
-    desc: 'Timed Nigerian trivia showdown! Answer fast before clock runs out.',
+    desc: 'Timed Nigerian trivia showdown. Answer fast before clock runs out.',
   },
 ];
 
@@ -144,10 +144,10 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
     <div className="space-y-6">
       {/* Game Mode */}
       <div>
-        <label className="block text-sm font-semibold text-[#F4EBDD] mb-2.5">
+        <label className="block text-sm font-semibold text-[#F4EBDD] mb-3">
           Game Mode
         </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {MODES.map((m) => {
             const active = settings.gameMode === m.id;
             return (
@@ -169,18 +169,18 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
                         : settings.selectedCategories,
                   })
                 }
-                className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer disabled:opacity-60 ${
+                className={`p-4 rounded-xl border text-left transition-colors cursor-pointer disabled:opacity-60 ${
                   active
                     ? 'bg-[#F4EBDD] border-[#F4EBDD] text-[#0A0A09]'
                     : 'bg-[#0A0A09] border-[#2B2825] text-[#F4EBDD] hover:border-[#E26D27]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold font-display text-sm">
+                  <span className="font-semibold font-display text-sm">
                     {m.label}
                   </span>
                   {active && (
-                    <span className="text-xs font-bold text-[#B84F14]">
+                    <span className="text-xs font-semibold text-[#B84F14]">
                       Active
                     </span>
                   )}
@@ -200,11 +200,11 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
 
       {/* Number of Rounds (Custom Game Rule) */}
       <div>
-        <div className="flex items-center justify-between gap-2 mb-2.5">
+        <div className="flex items-center justify-between gap-2 mb-3">
           <label className="text-sm font-semibold text-[#F4EBDD]">
             Number of Rounds
           </label>
-          <span className="text-xs text-[#E26D27] font-mono-nums font-bold">
+          <span className="text-xs text-[#E26D27] font-mono-nums font-semibold">
             {settings.totalRounds === 0
               ? 'Endless Free Play'
               : `${settings.totalRounds} Round Series`}
@@ -219,7 +219,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
                 type="button"
                 disabled={disabled}
                 onClick={() => onChange({ ...settings, totalRounds: opt.value })}
-                className={`min-h-[40px] px-2.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                   active
                     ? 'bg-[#E26D27] border-[#E26D27] text-[#0A0A09]'
                     : 'bg-[#0A0A09] border-[#2B2825] text-[#B6ABA0] hover:text-[#F4EBDD]'
@@ -238,7 +238,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
           <label className="block text-sm font-semibold text-[#F4EBDD] mb-1">
             Trivia Answer Time Limit
           </label>
-          <p className="text-xs text-[#B6ABA0] mb-2.5">
+          <p className="text-xs text-[#B6ABA0] mb-3">
             Seconds each player gets per Nigerian trivia question
           </p>
           <div className="grid grid-cols-3 gap-2">
@@ -252,7 +252,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
                   onClick={() =>
                     onChange({ ...settings, triviaTimerSeconds: t.value })
                   }
-                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                  className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#E26D27] border-[#E26D27] text-[#0A0A09]'
                       : 'bg-[#0A0A09] border-[#2B2825] text-[#B6ABA0] hover:text-[#F4EBDD]'
@@ -269,11 +269,11 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
           {/* Number of Oniros & Oniro Hint Option */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
             <div className="sm:col-span-7">
-              <div className="flex items-center justify-between gap-2 mb-2.5">
+              <div className="flex items-center justify-between gap-2 mb-3">
                 <label className="text-sm font-semibold text-[#F4EBDD]">
                   Number of Oniros
                 </label>
-                <span className="text-xs text-[#E26D27] font-mono-nums font-bold">
+                <span className="text-xs text-[#E26D27] font-mono-nums font-semibold">
                   {effectiveOniros} {effectiveOniros === 1 ? 'Oniro' : 'Oniros'}
                 </span>
               </div>
@@ -295,7 +295,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
                       type="button"
                       disabled={disabled}
                       onClick={() => setImposterPreset(opt.id)}
-                      className={`min-h-[42px] px-2.5 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-[#E26D27] border-[#E26D27] text-[#0A0A09]'
                           : 'bg-[#0A0A09] border-[#2B2825] text-[#B6ABA0] hover:text-[#F4EBDD]'
@@ -310,7 +310,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
 
             {/* Oniro Hint Toggle */}
             <div className="sm:col-span-5">
-              <label className="block text-sm font-semibold text-[#F4EBDD] mb-2.5">
+              <label className="block text-sm font-semibold text-[#F4EBDD] mb-3">
                 Oniro Hint
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -320,7 +320,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
                   onClick={() =>
                     onChange({ ...settings, imposterGetsHint: true })
                   }
-                  className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                     settings.imposterGetsHint
                       ? 'bg-[#F4EBDD] border-[#F4EBDD] text-[#0A0A09]'
                       : 'bg-[#0A0A09] border-[#2B2825] text-[#B6ABA0] hover:text-[#F4EBDD]'
@@ -334,7 +334,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
                   onClick={() =>
                     onChange({ ...settings, imposterGetsHint: false })
                   }
-                  className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                     !settings.imposterGetsHint
                       ? 'bg-[#E26D27] border-[#E26D27] text-[#0A0A09]'
                       : 'bg-[#0A0A09] border-[#2B2825] text-[#B6ABA0] hover:text-[#F4EBDD]'
@@ -368,13 +368,13 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
 
           {/* Special Rules & Plot Twists */}
           <div className="p-4 rounded-2xl bg-[#0A0A09] border border-[#2B2825] space-y-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#E26D27]">
+            <p className="text-xs font-semibold text-[#E26D27]">
               Custom Game Rules
             </p>
 
             {settings.gameMode !== 'who_be_that' && (
               <>
-                <label className="flex items-center gap-2.5 text-xs text-[#F4EBDD] cursor-pointer">
+                <label className="flex items-center gap-3 text-xs text-[#F4EBDD] cursor-pointer">
                   <input
                     type="checkbox"
                     disabled={disabled}
@@ -392,7 +392,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
                   </span>
                 </label>
 
-                <label className="flex items-center gap-2.5 text-xs text-[#F4EBDD] cursor-pointer">
+                <label className="flex items-center gap-3 text-xs text-[#F4EBDD] cursor-pointer">
                   <input
                     type="checkbox"
                     disabled={disabled}
@@ -411,7 +411,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
                 </label>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <label className="flex items-center gap-2.5 text-xs text-[#F4EBDD] cursor-pointer">
+                  <label className="flex items-center gap-3 text-xs text-[#F4EBDD] cursor-pointer">
                     <input
                       type="checkbox"
                       disabled={disabled}
@@ -437,7 +437,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
                           onClick={() =>
                             onChange({ ...settings, finalGuessSeconds: sec })
                           }
-                          className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                          className={`px-3 py-1 rounded-lg text-xs font-semibold cursor-pointer ${
                             (settings.finalGuessSeconds || 45) === sec
                               ? 'bg-[#E26D27] text-[#0A0A09]'
                               : 'bg-[#141312] text-[#B6ABA0]'
@@ -453,7 +453,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
             )}
 
             {settings.gameMode === 'double_wahala' && (
-              <label className="flex items-center gap-2.5 text-xs text-[#F4EBDD] cursor-pointer">
+              <label className="flex items-center gap-3 text-xs text-[#F4EBDD] cursor-pointer">
                 <input
                   type="checkbox"
                   disabled={disabled}
@@ -477,7 +477,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
               <label className="block text-sm font-semibold text-[#F4EBDD] mb-1">
                 Round Timer
               </label>
-              <p className="text-xs text-[#B6ABA0] mb-2.5">
+              <p className="text-xs text-[#B6ABA0] mb-3">
                 Host can end early to voting anytime
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -491,7 +491,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
                       onClick={() =>
                         onChange({ ...settings, roundTimerSeconds: t.value })
                       }
-                      className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-[#E26D27] border-[#E26D27] text-[#0A0A09]'
                           : 'bg-[#0A0A09] border-[#2B2825] text-[#B6ABA0] hover:text-[#F4EBDD]'
@@ -508,7 +508,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
               <label className="block text-sm font-semibold text-[#F4EBDD] mb-1">
                 Voting Timer
               </label>
-              <p className="text-xs text-[#B6ABA0] mb-2.5">
+              <p className="text-xs text-[#B6ABA0] mb-3">
                 Time limit for casting secret votes
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -522,7 +522,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
                       onClick={() =>
                         onChange({ ...settings, votingTimerSeconds: t.value })
                       }
-                      className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`min-h-[42px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                         active
                           ? 'bg-[#F4EBDD] border-[#F4EBDD] text-[#0A0A09]'
                           : 'bg-[#0A0A09] border-[#2B2825] text-[#B6ABA0] hover:text-[#F4EBDD]'
@@ -538,7 +538,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
 
           {/* Categories (hidden lock note for Family Wahala or selectable) */}
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <label className="text-sm font-semibold text-[#F4EBDD]">
                 {isFamilyMode
                   ? 'Theme Pack: Family Wahala'
@@ -609,7 +609,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
             </div>
 
             {isFamilyMode ? (
-              <div className="p-3.5 rounded-xl bg-[#0A0A09] border border-[#E26D27]/50 text-xs text-[#B6ABA0]">
+              <div className="p-4 rounded-xl bg-[#0A0A09] border border-[#E26D27]/50 text-xs text-[#B6ABA0]">
                 Family Wahala automatically deals topics on strict Nigerian parents, family WhatsApp groups, African aunties, Christmas rice, traditional weddings, and family meetings (plus any custom words you add to Family Wahala).
               </div>
             ) : (
@@ -633,7 +633,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
                             : 'bg-[#0A0A09] border-[#2B2825] text-[#B6ABA0] hover:text-[#F4EBDD]'
                         }`}
                       >
-                        {cat.isCustom ? `★ ${cat.name}` : cat.name}
+                        {cat.isCustom ? (<span className="inline-flex items-center gap-1"><Star className="w-3.5 h-3.5" aria-hidden="true" />{cat.name}</span>) : cat.name}
                       </button>
                       {onToggleFavoriteCategory && (
                         <button
@@ -715,7 +715,7 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
               onClick={() =>
                 onChange({ ...settings, soundEnabled: !settings.soundEnabled })
               }
-              className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] flex items-center gap-2 cursor-pointer"
+              className="min-h-[40px] px-4 py-2 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] flex items-center gap-2 cursor-pointer"
             >
               {settings.soundEnabled ? (
                 <Volume2 className="w-4 h-4 text-[#E26D27]" />

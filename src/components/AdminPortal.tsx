@@ -114,7 +114,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       setAdminToken(data.token);
       setPasscode('');
     } catch {
-      setAuthError('Unable to reach ONIRO server.');
+      setAuthError('Unable to reach Oniro server.');
     }
   };
 
@@ -147,7 +147,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       setPasscode('');
       setConfirmPasscode('');
     } catch {
-      setAuthError('Unable to reach ONIRO server.');
+      setAuthError('Unable to reach Oniro server.');
     }
   };
 
@@ -230,11 +230,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             className="min-h-[44px] px-3 rounded-xl text-sm font-medium text-[#B6ABA0] hover:text-[#F4EBDD] flex items-center gap-2 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to ONIRO</span>
+            <span>Back to Oniro</span>
           </button>
 
-          <span className="font-display font-extrabold text-lg text-[#F4EBDD]">
-            ONIRO Admin
+          <span className="font-display font-semibold text-lg text-[#F4EBDD]">
+            Oniro Admin
           </span>
 
           <div className="w-24 text-right text-xs text-[#E26D27] font-mono-nums">
@@ -250,7 +250,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <div className="w-11 h-11 rounded-xl bg-[#E26D27]/15 text-[#E26D27] flex items-center justify-center">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <h1 className="mt-4 text-2xl font-extrabold font-display">
+              <h1 className="mt-4 text-2xl font-semibold font-display">
                 Set Admin Passcode
               </h1>
               <p className="mt-1 text-sm text-[#B6ABA0]">
@@ -277,7 +277,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 )}
                 <button
                   type="submit"
-                  className="w-full min-h-[48px] rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-sm hover:bg-[#F07E38] cursor-pointer"
+                  className="w-full min-h-[48px] rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-sm hover:bg-[#F07E38] cursor-pointer"
                 >
                   Save &amp; Unlock Admin
                 </button>
@@ -288,7 +288,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <div className="w-11 h-11 rounded-xl bg-[#E26D27]/15 text-[#E26D27] flex items-center justify-center">
                 <Lock className="w-5 h-5" />
               </div>
-              <h1 className="mt-4 text-2xl font-extrabold font-display">
+              <h1 className="mt-4 text-2xl font-semibold font-display">
                 Admin Console
               </h1>
               <p className="mt-1 text-sm text-[#B6ABA0]">
@@ -308,7 +308,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 )}
                 <button
                   type="submit"
-                  className="w-full min-h-[48px] rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-sm hover:bg-[#F07E38] cursor-pointer"
+                  className="w-full min-h-[48px] rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-sm hover:bg-[#F07E38] cursor-pointer"
                 >
                   Unlock Admin
                 </button>
@@ -320,7 +320,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="p-5 rounded-2xl bg-[#141312] border border-[#2B2825]">
                 <p className="text-xs text-[#B6ABA0]">Active Words</p>
-                <p className="mt-1 text-3xl font-extrabold font-mono-nums text-[#F4EBDD]">
+                <p className="mt-1 text-3xl font-semibold font-mono-nums text-[#F4EBDD]">
                   {overview?.activeWords ?? words.filter((w) => w.isActive).length}{' '}
                   <span className="text-sm font-normal text-[#B6ABA0]">
                     / {overview?.totalWords ?? words.length}
@@ -329,14 +329,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
               <div className="p-5 rounded-2xl bg-[#141312] border border-[#2B2825]">
                 <p className="text-xs text-[#B6ABA0]">Active Online Rooms</p>
-                <p className="mt-1 text-3xl font-extrabold font-mono-nums text-[#E26D27]">
+                <p className="mt-1 text-3xl font-semibold font-mono-nums text-[#E26D27]">
                   {overview?.activeRoomsCount ?? 0}
                 </p>
               </div>
               <div className="p-5 rounded-2xl bg-[#141312] border border-[#2B2825] flex items-center justify-between">
                 <div>
                   <p className="text-xs text-[#B6ABA0]">Session Status</p>
-                  <p className="mt-1 text-base font-bold text-[#F4EBDD] flex items-center gap-1.5">
+                  <p className="mt-1 text-base font-semibold text-[#F4EBDD] flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-[#E26D27]" />
                     <span>Authorized</span>
                   </p>
@@ -361,16 +361,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
             {overview && overview.activeRooms.length > 0 && (
               <div className="p-5 rounded-2xl bg-[#141312] border border-[#2B2825]">
-                <h2 className="text-lg font-bold font-display mb-3">
+                <h2 className="text-lg font-semibold font-display mb-3">
                   Live Multiplayer Rooms
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {overview.activeRooms.map((r) => (
                     <div
                       key={r.roomCode}
-                      className="p-3.5 rounded-xl bg-[#0A0A09] border border-[#2B2825]"
+                      className="p-4 rounded-xl bg-[#0A0A09] border border-[#2B2825]"
                     >
-                      <p className="font-mono-nums font-bold text-[#E26D27]">
+                      <p className="font-mono-nums font-semibold text-[#E26D27]">
                         {r.roomCode}
                       </p>
                       <p className="text-xs text-[#B6ABA0] mt-1">
@@ -386,19 +386,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               onSubmit={handleAddWord}
               className="p-5 sm:p-6 rounded-2xl bg-[#141312] border border-[#2B2825] space-y-4"
             >
-              <h2 className="text-lg font-bold font-display">Add Word to Shared Bank</h2>
+              <h2 className="text-lg font-semibold font-display">Add Word to Shared Bank</h2>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <input
                   type="text"
                   value={newWord}
                   onChange={(e) => setNewWord(e.target.value)}
                   placeholder="Secret Word"
-                  className="px-3.5 py-2.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD]"
+                  className="px-4 py-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD]"
                 />
                 <select
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value as CategoryId)}
-                  className="px-3.5 py-2.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD]"
+                  className="px-4 py-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD]"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -411,20 +411,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   value={newHint}
                   onChange={(e) => setNewHint(e.target.value)}
                   placeholder="Easy Oniro Hint"
-                  className="px-3.5 py-2.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD]"
+                  className="px-4 py-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD]"
                 />
                 <input
                   type="text"
                   value={newRelated}
                   onChange={(e) => setNewRelated(e.target.value)}
                   placeholder="Odd Word (Who Be That)"
-                  className="px-3.5 py-2.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD]"
+                  className="px-4 py-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD]"
                 />
               </div>
               {formError && <p className="text-xs text-[#FF7A66]">{formError}</p>}
               <button
                 type="submit"
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#E26D27] text-[#0A0A09] font-bold text-sm inline-flex items-center gap-2 hover:bg-[#F07E38] cursor-pointer"
+                className="min-h-[44px] px-5 py-3 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-sm inline-flex items-center gap-2 hover:bg-[#F07E38] cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Word</span>
@@ -440,7 +440,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Filter words..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD]"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD]"
                   />
                 </div>
                 <select
@@ -448,7 +448,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   onChange={(e) =>
                     setSelectedCat(e.target.value as CategoryId | 'all')
                   }
-                  className="px-3.5 py-2.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD]"
+                  className="px-4 py-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD]"
                 >
                   <option value="all">All Categories</option>
                   {CATEGORIES.map((c) => (
@@ -480,7 +480,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         onClick={() => handleToggleWord(item)}
-                        className={`min-h-[36px] px-3 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer ${
+                        className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer ${
                           item.isActive
                             ? 'bg-[#F4EBDD] text-[#0A0A09]'
                             : 'bg-[#1E1C1A] text-[#B6ABA0]'

@@ -1,3 +1,4 @@
+import Wordmark from './Wordmark';
 import React, { useEffect, useState } from 'react';
 import {
   ArrowDown,
@@ -143,7 +144,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
         (p) => p.displayName.toLowerCase() === trimmed.toLowerCase()
       )
     ) {
-      setNameError('Someone already has that name. Add an initial or nickname!');
+      setNameError('Someone already has that name. Add an initial or nickname');
       return;
     }
 
@@ -211,13 +212,13 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
             <span>Back</span>
           </button>
 
-          <span className="text-xl font-extrabold font-display text-[#F4EBDD]">
-            ONIRO
+          <span className="text-xl font-semibold font-display text-[#F4EBDD]">
+            <Wordmark />
           </span>
 
           <button
             onClick={onOpenSettings}
-            className="min-h-[40px] px-3 rounded-xl bg-[#141312] border border-[#2B2825] text-xs font-bold text-[#F4EBDD] hover:border-[#E26D27] flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[40px] px-3 rounded-xl bg-[#141312] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] hover:border-[#E26D27] flex items-center gap-1.5 cursor-pointer"
             aria-label="Audio settings"
           >
             <Settings className="w-4 h-4 text-[#E26D27]" />
@@ -249,7 +250,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
             </div>
             <div>
               <p
-                className={`text-xs font-bold ${
+                className={`text-xs font-semibold ${
                   entryMode === 'pass_the_phone'
                     ? 'text-[#B84F14]'
                     : 'text-[#E26D27]'
@@ -257,7 +258,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
               >
                 Option A · Local Party
               </p>
-              <h2 className="text-xl font-bold font-display mt-0.5">
+              <h2 className="text-xl font-semibold font-display mt-0.5">
                 Pass the Phone
               </h2>
               <p
@@ -292,13 +293,13 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
             </div>
             <div>
               <p
-                className={`text-xs font-bold ${
+                className={`text-xs font-semibold ${
                   entryMode === 'online' ? 'text-[#B84F14]' : 'text-[#E26D27]'
                 }`}
               >
                 Option B · Remote Multiplayer
               </p>
-              <h2 className="text-xl font-bold font-display mt-0.5">
+              <h2 className="text-xl font-semibold font-display mt-0.5">
                 Play Online
               </h2>
               <p
@@ -319,7 +320,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
             <section className="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-[#141312] border border-[#2B2825]">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-xl font-bold font-display flex items-center gap-2">
+                  <h3 className="text-xl font-semibold font-display flex items-center gap-2">
                     <Users className="w-5 h-5 text-[#E26D27]" />
                     <span>Squad Roster</span>
                   </h3>
@@ -337,11 +338,11 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="Player name (e.g. Tunde, Chidi, Amaka)"
                     maxLength={22}
-                    className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD] placeholder:text-[#787166] focus:outline-none focus:border-[#E26D27]"
+                    className="flex-1 px-4 py-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD] placeholder:text-[#787166] focus:outline-none focus:border-[#E26D27]"
                   />
                   <button
                     type="submit"
-                    className="min-h-[44px] px-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-bold text-sm flex items-center gap-1.5 hover:bg-[#F07E38] cursor-pointer shrink-0"
+                    className="min-h-[44px] px-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-sm flex items-center gap-1.5 hover:bg-[#F07E38] cursor-pointer shrink-0"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add</span>
@@ -357,7 +358,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                 {players.map((p, idx) => (
                   <div
                     key={p.id}
-                    className="flex items-center justify-between gap-2 px-3.5 py-2.5"
+                    className="flex items-center justify-between gap-2 px-4 py-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="text-xs font-mono-nums text-[#E26D27] w-6">
@@ -409,7 +410,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
 
             {/* Right Column: Game Settings + Start CTA */}
             <section className="lg:col-span-7 p-5 sm:p-6 rounded-2xl bg-[#141312] border border-[#2B2825]">
-              <h3 className="text-xl font-bold font-display mb-5">
+              <h3 className="text-xl font-semibold font-display mb-5">
                 Round Configuration & Rules
               </h3>
               <GameSettingsPanel
@@ -427,7 +428,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                   type="button"
                   disabled={players.length < minPlayersNeeded}
                   onClick={onStartPassThePhone}
-                  className="w-full min-h-[54px] px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-base hover:bg-[#F07E38] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                  className="w-full min-h-12 px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-base hover:bg-[#F07E38] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                 >
                   {settings.gameMode === 'na_who_sabi'
                     ? `Start Trivia (${players.length} Players)`
@@ -447,7 +448,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                 <button
                   type="button"
                   onClick={() => setOnlineAction('create')}
-                  className={`min-h-[42px] rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                  className={`min-h-[42px] rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                     onlineAction === 'create'
                       ? 'bg-[#E26D27] text-[#0A0A09]'
                       : 'text-[#B6ABA0] hover:text-[#F4EBDD]'
@@ -458,7 +459,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                 <button
                   type="button"
                   onClick={() => setOnlineAction('join')}
-                  className={`min-h-[42px] rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                  className={`min-h-[42px] rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                     onlineAction === 'join'
                       ? 'bg-[#F4EBDD] text-[#0A0A09]'
                       : 'text-[#B6ABA0] hover:text-[#F4EBDD]'
@@ -469,7 +470,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                 <button
                   type="button"
                   onClick={() => setOnlineAction('public')}
-                  className={`min-h-[42px] rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                  className={`min-h-[42px] rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                     onlineAction === 'public'
                       ? 'bg-[#E26D27] text-[#0A0A09]'
                       : 'text-[#B6ABA0] hover:text-[#F4EBDD]'
@@ -501,11 +502,11 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                         <label className="block text-sm font-semibold text-[#F4EBDD] mb-2">
                           Room Visibility
                         </label>
-                        <div className="grid grid-cols-2 gap-2.5">
+                        <div className="grid grid-cols-2 gap-3">
                           <button
                             type="button"
                             onClick={() => setRoomVisibility('private')}
-                            className={`p-3 rounded-xl border text-left cursor-pointer flex items-center gap-2.5 ${
+                            className={`p-3 rounded-xl border text-left cursor-pointer flex items-center gap-3 ${
                               roomVisibility === 'private'
                                 ? 'bg-[#F4EBDD] border-[#F4EBDD] text-[#0A0A09]'
                                 : 'bg-[#0A0A09] border-[#2B2825] text-[#B6ABA0]'
@@ -513,8 +514,8 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                           >
                             <Lock className="w-4 h-4 shrink-0" />
                             <div>
-                              <p className="text-xs font-bold">Private</p>
-                              <p className="text-[11px] opacity-75">
+                              <p className="text-xs font-semibold">Private</p>
+                              <p className="text-xs opacity-75">
                                 Code or invite link only
                               </p>
                             </div>
@@ -522,7 +523,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                           <button
                             type="button"
                             onClick={() => setRoomVisibility('public')}
-                            className={`p-3 rounded-xl border text-left cursor-pointer flex items-center gap-2.5 ${
+                            className={`p-3 rounded-xl border text-left cursor-pointer flex items-center gap-3 ${
                               roomVisibility === 'public'
                                 ? 'bg-[#E26D27] border-[#E26D27] text-[#0A0A09]'
                                 : 'bg-[#0A0A09] border-[#2B2825] text-[#B6ABA0]'
@@ -530,8 +531,8 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                           >
                             <Globe className="w-4 h-4 shrink-0" />
                             <div>
-                              <p className="text-xs font-bold">Public</p>
-                              <p className="text-[11px] opacity-75">
+                              <p className="text-xs font-semibold">Public</p>
+                              <p className="text-xs opacity-75">
                                 Listed in matchmaking
                               </p>
                             </div>
@@ -572,11 +573,11 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                           }
                           placeholder="e.g. NJA42"
                           maxLength={8}
-                          className="w-full px-4 py-3.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-lg font-mono-nums font-bold tracking-widest uppercase text-[#E26D27] placeholder:text-[#5B554C] focus:outline-none focus:border-[#E26D27]"
+                          className="w-full px-4 py-4 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-lg font-mono-nums font-semibold text-[#E26D27] placeholder:text-[#5B554C] focus:outline-none focus:border-[#E26D27]"
                         />
                       </div>
 
-                      <label className="flex items-center gap-2.5 text-xs text-[#B6ABA0] cursor-pointer">
+                      <label className="flex items-center gap-3 text-xs text-[#B6ABA0] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={joinAsSpectator}
@@ -589,7 +590,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                   )}
 
                   {onlineError && (
-                    <div className="p-3.5 rounded-xl bg-[#2D140E] border border-[#E26D27] text-sm text-[#F4EBDD]">
+                    <div className="p-4 rounded-xl bg-[#2D140E] border border-[#E26D27] text-sm text-[#F4EBDD]">
                       {onlineError}
                     </div>
                   )}
@@ -597,7 +598,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                   <button
                     type="submit"
                     disabled={onlineConnecting}
-                    className={`w-full min-h-[52px] px-6 py-3.5 rounded-xl font-extrabold text-base transition-colors cursor-pointer disabled:opacity-50 ${
+                    className={`w-full min-h-[52px] px-6 py-4 rounded-xl font-semibold text-base transition-colors cursor-pointer disabled:opacity-50 ${
                       onlineAction === 'create'
                         ? 'bg-[#E26D27] text-[#0A0A09] hover:bg-[#F07E38]'
                         : 'bg-[#F4EBDD] text-[#0A0A09] hover:bg-white'
@@ -622,7 +623,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                       savePlayerHandle(clean);
                       onQuickMatch(clean);
                     }}
-                    className="w-full min-h-[52px] px-6 py-3.5 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-base flex items-center justify-center gap-2 hover:bg-[#F07E38] cursor-pointer"
+                    className="w-full min-h-[52px] px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-base flex items-center justify-center gap-2 hover:bg-[#F07E38] cursor-pointer"
                   >
                     <Zap className="w-4 h-4 fill-current" />
                     <span>Quick Match (Auto-Join or Open Public Table)</span>
@@ -651,14 +652,14 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                       No public rooms open right now. Tap Quick Match above to open one!
                     </div>
                   ) : (
-                    <div className="space-y-2.5 max-h-[300px] overflow-y-auto">
+                    <div className="space-y-3 max-h-[300px] overflow-y-auto">
                       {publicRooms.map((pr) => (
                         <div
                           key={pr.roomCode}
                           className="p-4 rounded-xl bg-[#0A0A09] border border-[#2B2825] flex items-center justify-between gap-3"
                         >
                           <div className="min-w-0">
-                            <p className="font-bold text-sm text-[#F4EBDD] truncate">
+                            <p className="font-semibold text-sm text-[#F4EBDD] truncate">
                               {pr.roomName}
                             </p>
                             <p className="text-xs text-[#B6ABA0] mt-0.5">
@@ -676,7 +677,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                                   asSpectator: pr.phase !== 'LOBBY',
                                 });
                               }}
-                              className="min-h-[38px] px-3.5 rounded-lg bg-[#F4EBDD] text-[#0A0A09] text-xs font-extrabold cursor-pointer flex items-center gap-1"
+                              className="min-h-[38px] px-4 rounded-lg bg-[#F4EBDD] text-[#0A0A09] text-xs font-semibold cursor-pointer flex items-center gap-1"
                             >
                               {pr.phase !== 'LOBBY' && (
                                 <Eye className="w-3.5 h-3.5" />
@@ -695,7 +696,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
             {/* Right: Friends List */}
             <div className="lg:col-span-5 p-6 rounded-2xl bg-[#141312] border border-[#2B2825] space-y-4">
               <div>
-                <h3 className="text-lg font-bold font-display">
+                <h3 className="text-lg font-semibold font-display">
                   Squad Friends List
                 </h3>
                 <p className="text-xs text-[#B6ABA0] mt-0.5">
@@ -710,11 +711,11 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                   onChange={(e) => setFriendNameInput(e.target.value)}
                   placeholder="Friend's display name"
                   maxLength={22}
-                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD] placeholder:text-[#787166] focus:outline-none focus:border-[#E26D27]"
+                  className="flex-1 px-4 py-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-sm text-[#F4EBDD] placeholder:text-[#787166] focus:outline-none focus:border-[#E26D27]"
                 />
                 <button
                   type="submit"
-                  className="min-h-[42px] px-3.5 rounded-xl bg-[#E26D27] text-[#0A0A09] font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[42px] px-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <UserPlus className="w-4 h-4" />
                   <span>Add</span>
@@ -735,7 +736,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                     return (
                       <div
                         key={fr.id}
-                        className="px-3.5 py-3 flex items-center justify-between gap-2"
+                        className="px-4 py-3 flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-[#F4EBDD] truncate">
@@ -756,7 +757,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                                 savePlayerHandle(clean);
                                 onJoinOnlineRoom(liveRoom.roomCode, clean, 'default');
                               }}
-                              className="px-2.5 py-1.5 rounded-lg bg-[#E26D27] text-[#0A0A09] text-xs font-extrabold cursor-pointer"
+                              className="px-3 py-1.5 rounded-lg bg-[#E26D27] text-[#0A0A09] text-xs font-semibold cursor-pointer"
                             >
                               Join
                             </button>

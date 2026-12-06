@@ -55,7 +55,7 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
       >
         <div>
           <p
-            className={`text-xs font-bold uppercase tracking-wider ${
+            className={`text-xs font-semibold ${
               result.isAllOniroTwist
                 ? 'text-[#0A0A09]/80'
                 : isSquadWin
@@ -66,7 +66,7 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
             Round {result.roundNumber}
             {totalRounds > 0 ? ` of ${totalRounds}` : ''} Verdict · {result.categoryName}
           </p>
-          <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold font-display">
+          <h2 className="mt-2 text-3xl sm:text-4xl font-semibold font-display">
             {result.headline}
           </h2>
           <p
@@ -89,15 +89,15 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
               <Trophy className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider opacity-80">
+              <p className="text-xs font-semibold opacity-80">
                 {totalRounds}-Round Match Complete
               </p>
-              <h3 className="text-2xl font-extrabold font-display">
+              <h3 className="text-2xl font-semibold font-display">
                 Series Champion: {champion.displayName} ({champion.score} pts)
               </h3>
             </div>
           </div>
-          <span className="text-xs font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-lg bg-[#0A0A09] text-[#F4EBDD] self-start sm:self-auto">
+          <span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#0A0A09] text-[#F4EBDD] self-start sm:self-auto">
             Odogwu of the Table
           </span>
         </div>
@@ -109,7 +109,7 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
           <p className="text-xs font-medium text-[#B6ABA0]">
             Original Secret Word
           </p>
-          <p className="mt-1.5 text-3xl font-extrabold font-display text-[#F4EBDD]">
+          <p className="mt-1.5 text-3xl font-semibold font-display text-[#F4EBDD]">
             {result.secretWord}
           </p>
           {result.oddWord && (
@@ -129,10 +129,10 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
               ·{' '}
               <span
                 className={
-                  result.finalGuessCorrect ? 'text-[#E26D27] font-bold' : 'text-[#FF7A66]'
+                  result.finalGuessCorrect ? 'text-[#E26D27] font-semibold' : 'text-[#FF7A66]'
                 }
               >
-                {result.finalGuessCorrect ? 'Correct! Stole the win' : 'Missed!'}
+                {result.finalGuessCorrect ? 'Correct. Stole the win' : 'Missed'}
               </span>
             </p>
           )}
@@ -148,17 +148,17 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
           </p>
 
           {result.isAllOniroTwist ? (
-            <p className="mt-3 text-base font-bold text-[#E26D27]">
+            <p className="mt-3 text-base font-semibold text-[#E26D27]">
               Everybody at the table received an Oniro card this round!
             </p>
           ) : (
-            <div className="mt-3 flex flex-wrap gap-2.5">
+            <div className="mt-3 flex flex-wrap gap-3">
               {oniros.map((o) => (
                 <div
                   key={o.id}
-                  className="px-4 py-2.5 rounded-xl bg-[#0A0A09] border border-[#E26D27]"
+                  className="px-4 py-3 rounded-xl bg-[#0A0A09] border border-[#E26D27]"
                 >
-                  <span className="font-bold text-sm text-[#F4EBDD]">
+                  <span className="font-semibold text-sm text-[#F4EBDD]">
                     {o.displayName}
                   </span>
                 </div>
@@ -189,10 +189,10 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
       {/* Vote Breakdown & Standings */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-5 sm:p-6 rounded-2xl bg-[#141312] border border-[#2B2825]">
-          <h3 className="text-lg font-bold font-display mb-3">
+          <h3 className="text-lg font-semibold font-display mb-3">
             Vote Breakdown {result.anonymousVoting ? '(Anonymous)' : ''}
           </h3>
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {result.voteTallies.map((t) => {
               const wasImposter =
                 result.oniroIds.includes(t.playerId) ||
@@ -219,7 +219,7 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
                         : 'Zero votes'}
                     </p>
                   </div>
-                  <span className="font-mono-nums font-bold text-base text-[#E26D27] shrink-0">
+                  <span className="font-mono-nums font-semibold text-base text-[#E26D27] shrink-0">
                     {t.votesReceived}
                   </span>
                 </div>
@@ -242,7 +242,7 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
         </div>
 
         <div className="p-5 sm:p-6 rounded-2xl bg-[#141312] border border-[#2B2825]">
-          <h3 className="text-lg font-bold font-display mb-3 flex items-center gap-2">
+          <h3 className="text-lg font-semibold font-display mb-3 flex items-center gap-2">
             <Trophy className="w-4 h-4 text-[#E26D27]" />
             <span>Squad Scoreboard</span>
           </h3>
@@ -254,7 +254,7 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
                   key={p.id}
                   className="p-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
                     <span className="w-5 text-xs font-mono-nums text-[#B6ABA0]">
                       #{idx + 1}
                     </span>
@@ -262,13 +262,13 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
                       {p.displayName}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="flex items-center gap-3 shrink-0">
                     {gained > 0 && (
-                      <span className="text-xs font-mono-nums font-bold text-[#F4EBDD]">
+                      <span className="text-xs font-mono-nums font-semibold text-[#F4EBDD]">
                         +{gained}
                       </span>
                     )}
-                    <span className="font-mono-nums font-bold text-base text-[#E26D27]">
+                    <span className="font-mono-nums font-semibold text-base text-[#E26D27]">
                       {p.score} pts
                     </span>
                   </div>
@@ -284,7 +284,7 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <button
             onClick={onPlayAgain}
-            className="flex-1 min-h-[52px] px-6 py-3.5 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-base flex items-center justify-center gap-2 hover:bg-[#F07E38] transition-colors cursor-pointer"
+            className="flex-1 min-h-[52px] px-6 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-base flex items-center justify-center gap-2 hover:bg-[#F07E38] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
             <span>
@@ -293,7 +293,7 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
           </button>
           <button
             onClick={onBackToSetup}
-            className="min-h-[52px] px-6 py-3.5 rounded-xl bg-[#141312] border border-[#2B2825] text-[#F4EBDD] font-semibold text-base flex items-center justify-center gap-2 hover:border-[#F4EBDD] transition-colors cursor-pointer"
+            className="min-h-[52px] px-6 py-4 rounded-xl bg-[#141312] border border-[#2B2825] text-[#F4EBDD] font-semibold text-base flex items-center justify-center gap-2 hover:border-[#F4EBDD] transition-colors cursor-pointer"
           >
             <Settings2 className="w-4 h-4" />
             <span>Change Settings</span>

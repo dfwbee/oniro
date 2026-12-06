@@ -85,12 +85,12 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-6 py-5 border-b border-[#2B2825] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-[#E26D27]/15 text-[#E26D27] flex items-center justify-center">
               <Sliders className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-xl font-extrabold font-display">Audio Settings</h2>
+              <h2 className="text-xl font-semibold font-display">Audio Settings</h2>
               <p className="text-xs text-[#B6ABA0]">
                 Control Music & Sound Effects loudness
               </p>
@@ -111,11 +111,11 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
           <div className="p-5 rounded-2xl bg-[#0A0A09] border border-[#2B2825] space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#E26D27] flex items-center gap-1.5">
+                <p className="text-xs font-semibold text-[#E26D27] flex items-center gap-1.5">
                   <Music className="w-3.5 h-3.5" />
                   <span>Music Volume</span>
                 </p>
-                <p className="text-sm font-bold font-display truncate mt-1">
+                <p className="text-sm font-semibold font-display truncate mt-1">
                   {musicState.trackName}
                 </p>
               </div>
@@ -123,7 +123,7 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   onClick={() => afrobeatMusic.toggle()}
-                  className="min-h-[36px] px-3 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-xs flex items-center gap-1.5 hover:bg-[#F07E38] cursor-pointer"
+                  className="min-h-[36px] px-3 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-xs flex items-center gap-1.5 hover:bg-[#F07E38] cursor-pointer"
                 >
                   {musicState.isPlaying ? (
                     <>
@@ -155,7 +155,7 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => handleMusicVolume((musicState.muted ? 0 : musicState.volume) - 0.1)}
@@ -182,7 +182,7 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
-              <span className="w-11 text-right font-mono-nums text-xs font-bold text-[#F4EBDD]">
+              <span className="w-11 text-right font-mono-nums text-xs font-semibold text-[#F4EBDD]">
                 {musicPct}%
               </span>
             </div>
@@ -221,7 +221,7 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
           <div className="p-5 rounded-2xl bg-[#0A0A09] border border-[#2B2825] space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#E26D27] flex items-center gap-1.5">
+                <p className="text-xs font-semibold text-[#E26D27] flex items-center gap-1.5">
                   <Volume2 className="w-3.5 h-3.5" />
                   <span>Sound Effects Volume</span>
                 </p>
@@ -239,7 +239,7 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
                     }
                     soundFX.playVoteCast();
                   }}
-                  className="min-h-[36px] px-3 rounded-xl bg-[#141312] border border-[#2B2825] text-xs font-bold text-[#F4EBDD] hover:border-[#E26D27] cursor-pointer"
+                  className="min-h-[36px] px-3 rounded-xl bg-[#141312] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] hover:border-[#E26D27] cursor-pointer"
                 >
                   Test
                 </button>
@@ -262,7 +262,7 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => handleSfxVolume((sfxState.muted ? 0 : sfxState.volume) - 0.1)}
@@ -289,7 +289,7 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
-              <span className="w-11 text-right font-mono-nums text-xs font-bold text-[#F4EBDD]">
+              <span className="w-11 text-right font-mono-nums text-xs font-semibold text-[#F4EBDD]">
                 {sfxPct}%
               </span>
             </div>
@@ -298,7 +298,7 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-full min-h-[48px] rounded-xl bg-[#F4EBDD] text-[#0A0A09] font-extrabold text-sm hover:bg-white transition-colors cursor-pointer"
+            className="w-full min-h-[48px] rounded-xl bg-[#F4EBDD] text-[#0A0A09] font-semibold text-sm hover:bg-white transition-colors cursor-pointer"
           >
             Done
           </button>

@@ -71,14 +71,14 @@ export const CountdownRing: React.FC<CountdownRingProps> = ({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span
-          className={`font-mono-nums font-bold tracking-tight ${
+          className={`font-mono-nums font-semibold tracking-tight ${
             compact ? 'text-sm' : 'text-2xl'
           } ${isWarning ? 'text-[#FF7A66]' : 'text-[#F4EBDD]'}`}
         >
           {formatTime(remainingSeconds)}
         </span>
         {isPaused && !compact && (
-          <span className="text-[11px] font-medium text-[#E26D27] mt-0.5">
+          <span className="text-xs font-medium text-[#E26D27] mt-0.5">
             Paused
           </span>
         )}

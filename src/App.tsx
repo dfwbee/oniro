@@ -318,7 +318,7 @@ export default function App() {
     ws.onerror = () => {
       setOnlineConnecting(false);
       if (!activeRoomCodeRef.current) {
-        setOnlineError('Unable to connect to ONIRO multiplayer server.');
+        setOnlineError('Unable to connect to Oniro multiplayer server.');
       }
     };
   };

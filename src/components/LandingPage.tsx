@@ -1,3 +1,4 @@
+import Wordmark from './Wordmark';
 import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
@@ -10,6 +11,7 @@ import {
   SlidersHorizontal,
   Users,
 } from 'lucide-react';
+import partyScene from '../assets/images/oniro_party_scene_1796551540615.jpg';
 import { CATEGORIES, DEFAULT_WORD_BANK } from '../data/wordBank';
 import { CategoryId, GameMode } from '../types/game';
 import { InfoModalType } from './InfoModals';
@@ -224,9 +226,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
           <a
             href="#top"
-            className="text-2xl font-extrabold font-display tracking-tight text-[#F4EBDD] whitespace-nowrap shrink-0"
+            className="text-2xl font-semibold font-display tracking-tight text-[#F4EBDD] whitespace-nowrap shrink-0"
           >
-            ONIRO
+            <Wordmark />
           </a>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#B6ABA0]">
@@ -249,7 +251,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               onClick={() => scrollToSection('how-to-play')}
               className="hover:text-[#F4EBDD] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              How ONIRO Works
+              How Oniro Works
             </button>
             <button
               onClick={onOpenWordBank}
@@ -265,10 +267,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </button>
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <button
               onClick={onOpenSettings}
-              className="min-h-[40px] px-3 rounded-xl bg-[#141312] border border-[#2B2825] text-[#F4EBDD] hover:border-[#E26D27] transition-colors flex items-center gap-1.5 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[40px] px-3 rounded-xl bg-[#141312] border border-[#2B2825] text-[#F4EBDD] hover:border-[#E26D27] transition-colors flex items-center gap-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
               aria-label="Audio settings"
             >
               <Settings className="w-4 h-4 text-[#E26D27]" />
@@ -276,7 +278,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </button>
             <button
               onClick={() => onStartPlaying()}
-              className="min-h-[40px] px-5 py-2 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-sm hover:bg-[#F07E38] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[40px] px-5 py-2 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-sm hover:bg-[#F07E38] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Start Playing
             </button>
@@ -289,14 +291,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             {[
               { id: 'live-preview', label: 'Live Preview' },
               { id: 'modes', label: 'Game Modes' },
-              { id: 'how-to-play', label: 'How ONIRO Works' },
+              { id: 'how-to-play', label: 'How Oniro Works' },
               { id: 'categories', label: 'Categories' },
             ].map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className="min-h-[34px] px-3 py-1.5 rounded-lg bg-[#141312] border border-[#2B2825] active:border-[#E26D27] text-xs font-bold text-[#F4EBDD] whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[34px] px-3 py-1.5 rounded-lg bg-[#141312] border border-[#2B2825] active:border-[#E26D27] text-xs font-semibold text-[#F4EBDD] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {item.label}
               </button>
@@ -326,15 +328,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
               {/* Left Editorial Typography */}
               <div className="lg:col-span-6">
-                <p className="text-sm font-semibold text-[#E26D27] tracking-wide">
+                <p className="text-sm font-semibold text-[#E26D27]">
                   Nigerian Social Deduction · 3–30 Players
                 </p>
 
-                <h1 className="mt-4 text-6xl sm:text-7xl lg:text-8xl font-extrabold font-display tracking-tight text-[#F4EBDD] leading-[0.95]">
-                  ONIRO.
+                <h1 className="mt-4 text-6xl sm:text-7xl lg:text-8xl font-semibold font-display tracking-tight text-[#F4EBDD] leading-none">
+                  <Wordmark />
                 </h1>
 
-                <p className="mt-5 text-2xl sm:text-3xl font-bold font-display text-[#E26D27] text-balance">
+                <p className="mt-5 text-2xl sm:text-3xl font-semibold font-display text-[#E26D27] text-balance">
                   Everybody sabi. But who dey lie?
                 </p>
 
@@ -342,19 +344,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   Gather your people. Hold your card. Bluff without blinking. Play on one phone or spin up a live multiplayer room with {wordCount}+ Nigerian words.
                 </p>
 
-                <div className="mt-9 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+                <div className="mt-9 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                   <button
                     onClick={() => onStartPlaying()}
-                    className="min-h-[54px] px-8 py-3.5 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-base flex items-center justify-center gap-2.5 hover:bg-[#F07E38] active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+                    className="min-h-12 px-8 py-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-base flex items-center justify-center gap-3 hover:bg-[#F07E38] active:scale-[0.98] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Play className="w-4 h-4 fill-current" />
-                    <span>START PLAYING</span>
+                    <span>Start playing</span>
                   </button>
                   <button
                     onClick={() => onOpenInfo('how_to_play')}
-                    className="min-h-[54px] px-8 py-3.5 rounded-xl bg-[#141312] border border-[#2B2825] text-[#F4EBDD] font-semibold text-base flex items-center justify-center gap-2 hover:border-[#F4EBDD] transition-colors cursor-pointer whitespace-nowrap"
+                    className="min-h-12 px-8 py-4 rounded-xl bg-[#141312] border border-[#2B2825] text-[#F4EBDD] font-semibold text-base flex items-center justify-center gap-2 hover:border-[#F4EBDD] transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <span>HOW TO PLAY</span>
+                    <span>How to play</span>
                   </button>
                 </div>
 
@@ -368,21 +370,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                 {/* Quick Hero Section Categories */}
                 <div className="mt-6">
-                  <p className="text-xs font-bold uppercase tracking-widest text-[#B6ABA0] mb-2.5">
+                  <p className="text-xs font-semibold text-[#B6ABA0] mb-3">
                     Jump Straight To
                   </p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
                       { id: 'live-preview', label: 'Live Round Preview' },
                       { id: 'modes', label: 'Game Modes' },
-                      { id: 'how-to-play', label: 'How ONIRO Works' },
+                      { id: 'how-to-play', label: 'How Oniro Works' },
                       { id: 'categories', label: 'Naija Categories' },
                     ].map((item) => (
                       <button
                         key={item.id}
                         type="button"
                         onClick={() => scrollToSection(item.id)}
-                        className="min-h-[42px] px-3 py-2 rounded-xl bg-[#141312] border border-[#2B2825] hover:border-[#E26D27] hover:bg-[#1E1C1A] text-xs font-bold text-[#F4EBDD] flex items-center justify-between gap-1.5 text-left transition-colors cursor-pointer"
+                        className="min-h-[42px] px-3 py-2 rounded-xl bg-[#141312] border border-[#2B2825] hover:border-[#E26D27] hover:bg-[#1E1C1A] text-xs font-semibold text-[#F4EBDD] flex items-center justify-between gap-1.5 text-left transition-colors cursor-pointer"
                       >
                         <span className="truncate">{item.label}</span>
                         <ArrowRight className="w-3.5 h-3.5 text-[#E26D27] shrink-0" />
@@ -436,28 +438,28 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       {/* Front (Cream Unopened Card Face) */}
                       <div className="backface-hidden absolute inset-0 rounded-3xl bg-[#F4EBDD] text-[#0A0A09] p-7 sm:p-8 flex flex-col justify-between shadow-2xl">
                         <div className="flex items-center justify-between gap-3">
-                          <span className="text-sm font-extrabold font-display tracking-tight">
-                            ONIRO
+                          <span className="text-sm font-semibold font-display tracking-tight">
+                            <Wordmark />
                           </span>
-                          <span className="text-xs font-bold text-[#B84F14]">
+                          <span className="text-xs font-semibold text-[#B84F14]">
                             {currentSample.category}
                           </span>
                         </div>
 
                         <div className="text-center my-auto py-6">
-                          <p className="text-xs font-bold uppercase tracking-widest text-[#5D564E]">
+                          <p className="text-xs font-semibold text-[#8A847A]">
                             Player Card
                           </p>
-                          <p className="mt-2 text-5xl font-extrabold font-display tracking-tight text-[#0A0A09]">
+                          <p className="mt-2 text-5xl font-semibold font-display tracking-tight text-[#0A0A09]">
                             {currentHeroName}
                           </p>
                         </div>
 
                         <div className="pt-4 border-t border-[#0A0A09]/15 flex items-center justify-between">
-                          <span className="text-xs sm:text-sm font-extrabold text-[#B84F14]">
+                          <span className="text-xs sm:text-sm font-semibold text-[#B84F14]">
                             Hold the card to reveal
                           </span>
-                          <span className="text-xs font-medium text-[#5D564E]">
+                          <span className="text-xs font-medium text-[#8A847A]">
                             Release to hide
                           </span>
                         </div>
@@ -471,7 +473,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                             : 'bg-[#E26D27] text-[#0A0A09]'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-3 text-xs font-bold uppercase tracking-widest">
+                        <div className="flex items-center justify-between gap-3 text-xs font-semibold">
                           <span>{currentHeroName}</span>
                           <span>{heroRoleView === 'squad' ? 'You Sabi' : 'Oniro'}</span>
                         </div>
@@ -479,10 +481,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         <div className="text-center my-auto py-6">
                           {heroRoleView === 'squad' ? (
                             <>
-                              <p className="text-xs font-bold uppercase tracking-widest text-[#B84F14]">
+                              <p className="text-xs font-semibold text-[#B84F14]">
                                 Secret Word
                               </p>
-                              <p className="mt-2 text-4xl sm:text-5xl font-extrabold font-display text-[#0A0A09]">
+                              <p className="mt-2 text-4xl sm:text-5xl font-semibold font-display text-[#0A0A09]">
                                 {currentSample.word}
                               </p>
                               <p className="mt-3 text-sm text-[#4A443C]">
@@ -491,21 +493,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                             </>
                           ) : (
                             <>
-                              <p className="text-xs font-bold uppercase tracking-widest text-[#0A0A09]/75">
+                              <p className="text-xs font-semibold text-[#0A0A09]/75">
                                 Your Role
                               </p>
-                              <p className="mt-2 text-4xl font-extrabold font-display text-[#0A0A09]">
-                                YOU BE ONIRO
+                              <p className="mt-2 text-4xl font-semibold font-display text-[#0A0A09]">
+                                You be Oniro
                               </p>
                               {heroRoleView === 'oniro_hint' ? (
                                 <div className="mt-4 inline-block px-4 py-2 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
                                   <span className="text-xs text-[#B6ABA0] mr-1.5">Hint:</span>
-                                  <span className="text-sm font-bold text-[#E26D27]">
+                                  <span className="text-sm font-semibold text-[#E26D27]">
                                     {currentSample.hint}
                                   </span>
                                 </div>
                               ) : (
-                                <p className="mt-3 text-sm font-bold text-[#0A0A09]">
+                                <p className="mt-3 text-sm font-semibold text-[#0A0A09]">
                                   No hint enabled — bluff with vibes!
                                 </p>
                               )}
@@ -514,7 +516,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         </div>
 
                         <div className="pt-4 border-t border-[#0A0A09]/15 text-center">
-                          <span className="text-xs font-bold opacity-75">
+                          <span className="text-xs font-semibold opacity-75">
                             Release finger to hide card
                           </span>
                         </div>
@@ -536,7 +538,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       <button
                         key={opt.id}
                         onClick={() => setHeroRoleView(opt.id)}
-                        className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`min-h-[34px] px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                           heroRoleView === opt.id
                             ? 'bg-[#E26D27] text-[#0A0A09]'
                             : 'text-[#B6ABA0] hover:text-[#F4EBDD]'
@@ -560,7 +562,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       onClick={() =>
                         setSampleIdx((i) => (i + 1) % HERO_DECK_SAMPLES.length)
                       }
-                      className="min-h-[38px] px-3.5 rounded-xl bg-[#F4EBDD] text-[#0A0A09] text-xs font-extrabold hover:bg-white transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                      className="min-h-[38px] px-4 rounded-xl bg-[#F4EBDD] text-[#0A0A09] text-xs font-semibold hover:bg-white transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                     >
                       <Shuffle className="w-3.5 h-3.5" />
                       <span>Next Card</span>
@@ -583,7 +585,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <p className="text-sm font-semibold text-[#E26D27]">
                   Live Round Preview
                 </p>
-                <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold font-display text-[#F4EBDD] text-balance">
+                <h2 className="mt-2 text-3xl sm:text-4xl font-semibold font-display text-[#F4EBDD] text-balance">
                   Tap the clues. Catch who dey lie.
                 </h2>
               </div>
@@ -597,7 +599,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       setRevealedClues([0, 1]);
                       setAccusedIdx(null);
                     }}
-                    className={`min-h-[36px] px-3.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`min-h-[36px] px-4 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       scenarioIdx === i
                         ? 'bg-[#F4EBDD] text-[#0A0A09]'
                         : 'text-[#B6ABA0] hover:text-[#F4EBDD]'
@@ -619,7 +621,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 return (
                   <div
                     key={item.name}
-                    className={`p-5 rounded-2xl border flex flex-col justify-between transition-all ${
+                    className={`p-5 rounded-2xl border flex flex-col justify-between transition-colors ${
                       roundResolved && isOniro
                         ? 'bg-[#E26D27] border-[#F07E38] text-[#0A0A09]'
                         : roundResolved && isAccused && !isOniro
@@ -630,7 +632,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     }`}
                   >
                     <div>
-                      <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                      <div className="flex items-center justify-between gap-2 text-xs font-semibold">
                         <span
                           className={`font-mono-nums ${
                             roundResolved && isOniro
@@ -642,9 +644,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         >
                           0{idx + 1}
                         </span>
-                        {roundResolved && isOniro && <span>ONIRO</span>}
+                        {roundResolved && isOniro && <Wordmark />}
                       </div>
-                      <h3 className="mt-1.5 text-xl font-extrabold font-display">
+                      <h3 className="mt-1.5 text-xl font-semibold font-display">
                         {item.name}
                       </h3>
 
@@ -683,7 +685,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           setRevealedClues([0, 1, 2, 3]);
                           setAccusedIdx(idx);
                         }}
-                        className={`w-full min-h-[40px] rounded-xl text-xs font-extrabold transition-colors cursor-pointer disabled:cursor-default ${
+                        className={`w-full min-h-[40px] rounded-xl text-xs font-semibold transition-colors cursor-pointer disabled:cursor-default ${
                           isAccused
                             ? 'bg-[#0A0A09] text-[#F4EBDD]'
                             : roundResolved
@@ -695,7 +697,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       >
                         {isAccused
                           ? isOniro
-                            ? 'Caught! Sharp Eye'
+                            ? 'Caught. Sharp eye'
                             : 'Wrong Pick'
                           : `Accuse ${item.name}`}
                       </button>
@@ -712,10 +714,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 className="mt-5 p-5 rounded-2xl bg-[#141312] border border-[#E26D27] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div>
-                  <p className="text-sm font-bold text-[#F4EBDD]">
+                  <p className="text-sm font-semibold text-[#F4EBDD]">
                     {accusedIdx === currentScenario.oniroIndex
-                      ? `Correct! You caught ${currentScenario.clues[currentScenario.oniroIndex].name}.`
-                      : `Finessed! ${currentScenario.clues[currentScenario.oniroIndex].name} was the Oniro.`}{' '}
+                      ? `Correct. You caught ${currentScenario.clues[currentScenario.oniroIndex].name}.`
+                      : `Finessed. ${currentScenario.clues[currentScenario.oniroIndex].name} was the Oniro.`}{' '}
                     <span className="text-[#E26D27]">
                       Secret Word: {currentScenario.secretWord}
                     </span>
@@ -730,7 +732,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     setRevealedClues([0, 1]);
                     setAccusedIdx(null);
                   }}
-                  className="min-h-[42px] px-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-xs flex items-center justify-center gap-1.5 hover:bg-[#F07E38] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                  className="min-h-[42px] px-4 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-[#F07E38] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Try Next Round</span>
@@ -748,13 +750,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <p className="text-sm font-semibold text-[#E26D27]">Game Modes & Twist</p>
-              <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold font-display text-[#F4EBDD]">
+              <h2 className="mt-2 text-3xl sm:text-4xl font-semibold font-display text-[#F4EBDD]">
                 Pick your flavour of wahala
               </h2>
             </div>
             <button
               onClick={() => onStartPlaying(selectedMode)}
-              className="text-sm font-bold text-[#E26D27] hover:text-[#F07E38] flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+              className="text-sm font-semibold text-[#E26D27] hover:text-[#F07E38] flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
             >
               <span>Launch {GAME_MODES.find((m) => m.id === selectedMode)?.title}</span>
               <ArrowRight className="w-4 h-4" />
@@ -770,7 +772,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <button
                     key={mode.id}
                     onClick={() => setSelectedMode(mode.id)}
-                    className={`p-6 rounded-2xl border text-left transition-all cursor-pointer ${
+                    className={`p-6 rounded-2xl border text-left transition-colors cursor-pointer ${
                       isSelected
                         ? 'bg-[#F4EBDD] border-[#F4EBDD] text-[#0A0A09]'
                         : 'bg-[#141312] border-[#2B2825] text-[#F4EBDD] hover:border-[#E26D27]'
@@ -778,20 +780,20 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   >
                     <div className="flex items-center justify-between gap-3 text-xs">
                       <span
-                        className={`font-mono-nums font-bold ${
+                        className={`font-mono-nums font-semibold ${
                           isSelected ? 'text-[#B84F14]' : 'text-[#E26D27]'
                         }`}
                       >
                         {mode.num} · {mode.meta}
                       </span>
                       {isSelected && (
-                        <span className="text-xs font-extrabold text-[#0A0A09] flex items-center gap-1">
+                        <span className="text-xs font-semibold text-[#0A0A09] flex items-center gap-1">
                           <Check className="w-3.5 h-3.5" />
                           Selected
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-2 text-2xl font-extrabold font-display">
+                    <h3 className="mt-2 text-2xl font-semibold font-display">
                       {mode.title}
                     </h3>
                     <p
@@ -855,35 +857,35 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       Sample Trivia Question (20s Clock)
                     </p>
                     <div className="p-4 rounded-xl bg-[#F4EBDD] text-[#0A0A09]">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#B84F14]">
+                      <p className="text-xs font-semibold text-[#B84F14]">
                         Afrobeats · Na Who Sabi?
                       </p>
-                      <p className="mt-1 text-base font-extrabold font-display">
+                      <p className="mt-1 text-base font-semibold font-display">
                         Who sang “Ojuelegba”?
                       </p>
                       <div className="mt-3 grid grid-cols-2 gap-1.5 text-xs font-semibold">
-                        <span className="px-2.5 py-1.5 rounded-lg bg-[#0A0A09] text-[#F4EBDD]">
+                        <span className="px-3 py-1.5 rounded-lg bg-[#0A0A09] text-[#F4EBDD]">
                           A. Wizkid
                         </span>
-                        <span className="px-2.5 py-1.5 rounded-lg bg-[#0A0A09]/10 text-[#0A0A09]">
+                        <span className="px-3 py-1.5 rounded-lg bg-[#0A0A09]/10 text-[#0A0A09]">
                           B. Davido
                         </span>
-                        <span className="px-2.5 py-1.5 rounded-lg bg-[#0A0A09]/10 text-[#0A0A09]">
+                        <span className="px-3 py-1.5 rounded-lg bg-[#0A0A09]/10 text-[#0A0A09]">
                           C. Burna Boy
                         </span>
-                        <span className="px-2.5 py-1.5 rounded-lg bg-[#0A0A09]/10 text-[#0A0A09]">
+                        <span className="px-3 py-1.5 rounded-lg bg-[#0A0A09]/10 text-[#0A0A09]">
                           D. Olamide
                         </span>
                       </div>
                     </div>
                     <p className="text-xs text-[#B6ABA0]">
-                      Fast answers earn +4 pts! After every turn: “PASS AM ABEG. NEXT PLAYER!”
+                      Fast answers earn +4 pts. After every turn: “Pass am abeg. Next player”
                     </p>
                   </div>
                 ) : (
                   <>
                     {selectedMode !== 'who_be_that' && (
-                      <div className="mt-4 flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#0A0A09] border border-[#2B2825]">
+                      <div className="mt-4 flex items-center justify-between gap-3 p-4 rounded-xl bg-[#0A0A09] border border-[#2B2825]">
                         <div>
                           <p className="text-xs font-semibold text-[#F4EBDD]">
                             Oniro Hint Setting
@@ -896,7 +898,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         </div>
                         <button
                           onClick={() => setSimHintOn((v) => !v)}
-                          className={`min-h-[34px] px-3 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                          className={`min-h-[34px] px-3 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                             simHintOn
                               ? 'bg-[#F4EBDD] text-[#0A0A09]'
                               : 'bg-[#E26D27] text-[#0A0A09]'
@@ -909,7 +911,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                     {/* Visualized Card Stack Breakdown */}
                     <div className="mt-5">
-                      <p className="text-xs font-medium text-[#B6ABA0] mb-2.5">
+                      <p className="text-xs font-medium text-[#B6ABA0] mb-3">
                         Cards Dealt Around Table
                       </p>
                       <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
@@ -918,16 +920,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           return (
                             <div
                               key={i}
-                              className={`p-2.5 rounded-xl border text-center ${
+                              className={`p-3 rounded-xl border text-center ${
                                 isImp
                                   ? 'bg-[#E26D27] border-[#F07E38] text-[#0A0A09]'
                                   : 'bg-[#F4EBDD] border-[#F4EBDD] text-[#0A0A09]'
                               }`}
                             >
-                              <p className="font-mono-nums text-[11px] opacity-70 font-bold">
+                              <p className="font-mono-nums text-xs opacity-70 font-semibold">
                                 P{i + 1}
                               </p>
-                              <p className="mt-0.5 text-xs font-extrabold">
+                              <p className="mt-0.5 text-xs font-semibold">
                                 {isImp
                                   ? selectedMode === 'who_be_that'
                                     ? 'Odd Word'
@@ -950,7 +952,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
               <button
                 onClick={() => onStartPlaying(selectedMode)}
-                className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#E26D27] text-[#0A0A09] font-extrabold text-sm flex items-center justify-center gap-2 hover:bg-[#F07E38] transition-colors cursor-pointer"
+                className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#F07E38] transition-colors cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current" />
                 <span>Play {GAME_MODES.find((m) => m.id === selectedMode)?.title}</span>
@@ -965,8 +967,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           className="scroll-mt-28 md:scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 border-b border-[#2B2825]"
         >
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold text-[#E26D27]">How ONIRO Works</p>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold font-display text-[#F4EBDD] text-balance">
+            <p className="text-sm font-semibold text-[#E26D27]">How Oniro Works</p>
+            <h2 className="mt-2 text-3xl sm:text-4xl font-semibold font-display text-[#F4EBDD] text-balance">
               Five quick steps from lobby to accusations
             </h2>
           </div>
@@ -978,10 +980,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 className="p-5 rounded-2xl bg-[#141312] border border-[#2B2825] flex flex-col justify-between"
               >
                 <div>
-                  <span className="font-mono-nums text-sm font-extrabold text-[#E26D27]">
+                  <span className="font-mono-nums text-sm font-semibold text-[#E26D27]">
                     {step.num}
                   </span>
-                  <h3 className="mt-2 text-lg font-bold font-display text-[#F4EBDD]">
+                  <h3 className="mt-2 text-lg font-semibold font-display text-[#F4EBDD]">
                     {step.title}
                   </h3>
                   <p className="mt-2 text-sm text-[#B6ABA0] leading-relaxed">
@@ -1001,8 +1003,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-[#2B2825] bg-[#141312]">
               <img
-                src="/src/assets/images/oniro_party_scene_1796551540615.jpg"
-                alt="Nigerian friends laughing around a phone playing ONIRO with suya and small chops"
+                src={partyScene}
+                alt="Nigerian friends laughing around a phone playing Oniro with suya and small chops"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover min-h-[280px]"
               />
@@ -1013,7 +1015,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <p className="text-sm font-semibold text-[#E26D27]">
                   {CATEGORIES.length} Curated Nigerian Categories
                 </p>
-                <h2 className="mt-2 text-3xl font-extrabold font-display text-[#F4EBDD]">
+                <h2 className="mt-2 text-3xl font-semibold font-display text-[#F4EBDD]">
                   Influencers, brands, politicians, festivals & everyday Naija
                 </h2>
                 <p className="mt-2 text-sm text-[#B6ABA0]">
@@ -1025,7 +1027,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     <button
                       key={cat.id}
                       onClick={() => setActiveCategory(cat.id)}
-                      className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                      className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                         activeCategory === cat.id
                           ? 'bg-[#E26D27] text-[#0A0A09]'
                           : 'bg-[#0A0A09] border border-[#2B2825] text-[#B6ABA0] hover:text-[#F4EBDD]'
@@ -1043,11 +1045,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       key={entry.id}
                       className="p-4 rounded-xl bg-[#F4EBDD] text-[#0A0A09]"
                     >
-                      <p className="font-extrabold font-display text-base">
+                      <p className="font-semibold font-display text-base">
                         {entry.word}
                       </p>
                       <p className="text-xs text-[#4A443C] mt-0.5">
-                        Hint: <span className="font-bold text-[#B84F14]">{entry.hint}</span> · Odd: {entry.relatedWord}
+                        Hint: <span className="font-semibold text-[#B84F14]">{entry.hint}</span> · Odd: {entry.relatedWord}
                       </p>
                     </div>
                   ))}
@@ -1057,13 +1059,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="mt-8 pt-6 border-t border-[#2B2825] flex flex-wrap items-center justify-between gap-4">
                 <button
                   onClick={onOpenWordBank}
-                  className="text-sm font-bold text-[#E26D27] hover:underline cursor-pointer"
+                  className="text-sm font-semibold text-[#E26D27] hover:underline cursor-pointer"
                 >
                   Browse {wordCount} Words & Add Custom
                 </button>
                 <button
                   onClick={() => onStartPlaying()}
-                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#F4EBDD] text-[#0A0A09] font-extrabold text-sm flex items-center gap-2 hover:bg-white transition-colors cursor-pointer"
+                  className="min-h-[44px] px-5 py-3 rounded-xl bg-[#F4EBDD] text-[#0A0A09] font-semibold text-sm flex items-center gap-2 hover:bg-white transition-colors cursor-pointer"
                 >
                   <Users className="w-4 h-4" />
                   <span>Set Up Game</span>
@@ -1078,8 +1080,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <footer className="border-t border-[#2B2825] bg-[#0A0A09]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div>
-            <p className="text-lg font-extrabold font-display text-[#F4EBDD]">
-              ONIRO
+            <p className="text-lg font-semibold font-display text-[#F4EBDD]">
+              <Wordmark />
             </p>
             <p className="text-xs text-[#B6ABA0] mt-1">
               Everybody sabi. But who dey lie?
