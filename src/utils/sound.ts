@@ -1,7 +1,7 @@
 /**
  * ONIRO Personality Sound & Pidgin Voice Cue Engine
  * - Card reveal: dramatic suspense sound
- * - New player: "Next person abeg!"
+ * - New player: soft two-note chime
  * - Timer ending: alarm
  * - Voting: suspenseful ticking
  * - Oniro caught: "YOU DON CAST!"
@@ -183,11 +183,10 @@ class SoundEngine {
     this.tone(466.16, 0.38, 'sine', 0.06, 0.14); // tritone suspense tension
   }
 
-  // New player / Pass Am Abeg cue: "Next person abeg!"
+  // New player cue: a soft two-note chime, no voice
   playHandover() {
     this.tone(392, 0.11, 'triangle', 0.08, 0);
     this.tone(523.25, 0.14, 'triangle', 0.085, 0.08);
-    this.speak('Next person abeg!', 1.08, 1.06);
   }
 
   // Timer warning (final 10 seconds)

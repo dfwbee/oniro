@@ -4,6 +4,7 @@ import { AudioSettingsModal } from './components/AudioSettingsModal';
 import { GameEntryAndSetup } from './components/GameEntryAndSetup';
 import { InfoModals, InfoModalType } from './components/InfoModals';
 import { IntroSplash3D } from './components/IntroSplash3D';
+import { OfflineNotice } from './components/OfflineNotice';
 import { LandingPage } from './components/LandingPage';
 import { OnlineRoom, OnlineRoomSnapshot } from './components/OnlineRoom';
 import { PassThePhoneGame } from './components/PassThePhoneGame';
@@ -514,6 +515,7 @@ export default function App() {
 
   return (
     <>
+      <OfflineNotice />
       {view === 'landing' && (
         <LandingPage
           onStartPlaying={handleStartPlaying}
@@ -636,5 +638,3 @@ export default function App() {
 
       {showIntro && <IntroSplash3D onComplete={() => setShowIntro(false)} />}
     </>
-  );
-}

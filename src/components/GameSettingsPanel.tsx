@@ -100,8 +100,18 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
   const isTriviaMode = settings.gameMode === 'na_who_sabi';
   const isFamilyMode = settings.gameMode === 'family_wahala';
 
+  const allSelected =
+    !settings.randomCategoryEachRound &&
+    allCategories.length > 0 &&
+    allCategories.every((c) => settings.selectedCategories.includes(c.id));
+
   const toggleCategory = (catId: CategoryId) => {
     if (disabled) return;
+    // With "All" on, tapping a single category narrows the pool to just that one
+    if (allSelected) {
+      onChange({ ...settings, selectedCategories: [catId], randomCategoryEachRound: false });
+      return;
+    }
     const exists = settings.selectedCategories.includes(catId);
     let next = exists
       ? settings.selectedCategories.filter((c) => c !== catId)
@@ -545,6 +555,8 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
                   : `Categories (${
                       settings.randomCategoryEachRound
                         ? 'Random'
+                        : allSelected
+                        ? 'All'
                         : `${settings.selectedCategories.length} selected`
                     })`}
               </label>
@@ -579,15 +591,6 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
                   <button
                     type="button"
                     disabled={disabled}
-                    onClick={selectAllCategories}
-                    className="text-xs font-semibold text-[#E26D27] hover:underline cursor-pointer"
-                  >
-                    Select All
-                  </button>
-                  <span className="text-[#2B2825]">·</span>
-                  <button
-                    type="button"
-                    disabled={disabled}
                     onClick={() =>
                       onChange({
                         ...settings,
@@ -614,6 +617,20 @@ export const GameSettingsPanel: React.FC<GameSettingsPanelProps> = ({
               </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  disabled={disabled}
+                  aria-pressed={allSelected}
+                  onClick={selectAllCategories}
+                  className={`col-span-2 sm:col-span-3 min-h-[42px] px-3 py-2 rounded-xl border text-xs font-semibold text-left transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                    allSelected
+                      ? 'bg-[#F4EBDD] border-[#F4EBDD] text-[#0A0A09]'
+                      : 'bg-[#0A0A09] border-[#2B2825] text-[#B6ABA0] hover:text-[#F4EBDD]'
+                  }`}
+                >
+                  <span>All categories</span>
+                  <span className="font-mono-nums opacity-70">{allCategories.length}</span>
+                </button>
                 {allCategories.map((cat) => {
                   const active =
                     !settings.randomCategoryEachRound &&
