@@ -31,7 +31,7 @@ class AfrobeatMusicEngine {
   private customObjectUrl: string | null = null;
   private useSynthFallback = false;
 
-  private trackName = 'Background Groove';
+  private trackName = 'Fela Kuti — Water No Get Enemy';
   private isCustomTrack = false;
   private currentTime = 0;
 
@@ -194,16 +194,16 @@ class AfrobeatMusicEngine {
       });
 
       audio.addEventListener('error', () => {
-        if (!this.isCustomTrack) {
-          // Fall back to built-in Web Audio Afrobeat synth if the audio asset cannot load
-          this.useSynthFallback = true;
-          this.trackName = 'Lagos Groove · Afrobeat Synth';
-          if (this.isPlayingState) {
-            this.startSynthScheduler();
-          }
-          this.emit();
-        }
-      });
+  if (!this.isCustomTrack) {
+    this.useSynthFallback = false;
+    this.isPlayingState = false;
+    this.awaitingGesture = false;
+    this.trackName = 'Fela Kuti — Water No Get Enemy';
+    this.stopLoopWatcher();
+    this.emit();
+    console.error('Fela audio failed to load.');
+  }
+});
 
       this.audioEl = audio;
     }
@@ -455,7 +455,7 @@ class AfrobeatMusicEngine {
     this.useSynthFallback = false;
     this.isCustomTrack = false;
     this.currentTime = 0;
-    this.trackName = 'Background Groove';
+    this.trackName = 'Fela Kuti — Water No Get Enemy';
     const audio = this.ensureAudioElement();
     if (audio) {
       audio.src = FELA_INSTRUMENTAL_SRC;
