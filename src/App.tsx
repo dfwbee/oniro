@@ -638,3 +638,5 @@ export default function App() {
 
       {showIntro && <IntroSplash3D onComplete={() => setShowIntro(false)} />}
     </>
+  );
+}
