@@ -38,7 +38,27 @@ self.addEventListener('fetch', (event) => {
   // Live data and big audio files always go to the network
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/ws')) return;
   
+if (
+  url.origin === self.location.origin &&
+  url.pathname === '/assets/aistudio/Fela_Kuti_-_Water_no_get_enemy_01d14eef.m4a'
+) {
+  event.respondWith(
+    caches.open(VERSION).then(async (cache) => {
+      const cached = await cache.match(url.pathname);
 
+      if (cached) return cached;
+
+      const response = await fetch(req);
+
+      if (response.ok) {
+        await cache.put(url.pathname, response.clone());
+      }
+
+      return response;
+    })
+  );
+  return;
+}
   if (req.mode === 'navigate') {
     // Network first so updates arrive, fall back to the cached shell offline
     event.respondWith(
