@@ -1,7 +1,13 @@
 /* Oniro service worker: app shell works offline after the first visit.
    Bump VERSION when you want every device to refresh its cache. */
-const VERSION = 'oniro-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+const VERSION = 'oniro-v2';
+const SHELL = [
+  '/',
+  '/manifest.webmanifest',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/assets/aistudio/Fela_Kuti_-_Water_no_get_enemy_01d14eef.m4a'
+];
 const FONT_HOSTS = /(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
 
 self.addEventListener('install', (event) => {
@@ -31,7 +37,7 @@ self.addEventListener('fetch', (event) => {
   if (!sameOrigin && !FONT_HOSTS.test(url.hostname)) return;
   // Live data and big audio files always go to the network
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/ws')) return;
-  if (/\.(m4a|mp3|wav|ogg)$/i.test(url.pathname)) return;
+  
 
   if (req.mode === 'navigate') {
     // Network first so updates arrive, fall back to the cached shell offline
