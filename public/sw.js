@@ -31,11 +31,11 @@ function cacheable(res) {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || req.headers.has('range')) return;
+  if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin && !FONT_HOSTS.test(url.hostname)) return;
-  // Live data and big audio files always go to the network
+  
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/ws')) return;
   
 if (
