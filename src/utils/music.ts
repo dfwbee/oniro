@@ -19,6 +19,7 @@ class AfrobeatMusicEngine {
   private volume = 0.55;
   private muted = false;
   private userPaused = false;
+  private pausedByBackground = false;
   private awaitingGesture = false;
   private gestureListenersBound = false;
   private synthTimerId: number | null = null;
@@ -56,6 +57,41 @@ class AfrobeatMusicEngine {
     } catch {
       // ignore storage errors
     }
+    this.bindVisibility();
+  }
+
+  // Stop the music when the player leaves the app, and bring it back when they return.
+  // This is separate from the user's own pause, which stays paused.
+  private bindVisibility() {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.suspendForBackground();
+      else this.resumeFromBackground();
+    });
+    window.addEventListener('pagehide', () => this.suspendForBackground());
+    window.addEventListener('pageshow', () => this.resumeFromBackground());
+  }
+
+  private suspendForBackground() {
+    if (!this.isPlayingState) return;
+    this.pausedByBackground = true;
+    this.isPlayingState = false;
+    this.stopLoopWatcher();
+    if (this.synthTimerId !== null) {
+      window.clearTimeout(this.synthTimerId);
+      this.synthTimerId = null;
+    }
+    if (this.audioEl) {
+      this.audioEl.pause();
+    }
+    this.emit();
+  }
+
+  private resumeFromBackground() {
+    if (!this.pausedByBackground) return;
+    this.pausedByBackground = false;
+    if (this.userPaused) return;
+    this.play();
   }
 
   subscribe(fn: Listener): () => void {
