@@ -5,6 +5,9 @@ import {
   Player,
   PlayerCardSecret,
   RoundResult,
+  SeriesRivalryCallout,
+  SeriesRivalrySummary,
+  SeriesVoteSnapshot,
   SpecialRoleId,
   TriviaQuestion,
   VoteTally,
@@ -353,6 +356,138 @@ export function computeVoteTallies(
   };
 }
 
+export function computeSeriesRivalries(
+  voteHistory: SeriesVoteSnapshot[],
+  players: Player[],
+  anonymousVoting = false
+): SeriesRivalrySummary | undefined {
+  if (!voteHistory || voteHistory.length === 0) return undefined;
+
+  const activePlayers = players.filter((p) => !p.isSpectator);
+  const nameOf = (id: string) =>
+    activePlayers.find((p) => p.id === id)?.displayName || 'Player';
+
+  const targetCounts: Record<string, number> = {};
+  const pairCounts: Record<string, number> = {};
+  const orderedRounds = [...voteHistory].sort((a, b) => a.roundNumber - b.roundNumber);
+
+  for (const snap of orderedRounds) {
+    for (const [voterId, rawTargets] of Object.entries(snap.votes || {})) {
+      const targets = normalizeVoteTargets(rawTargets);
+      for (const targetId of targets) {
+        targetCounts[targetId] = (targetCounts[targetId] || 0) + 1;
+        const pairKey = `${voterId}->${targetId}`;
+        pairCounts[pairKey] = (pairCounts[pairKey] || 0) + 1;
+      }
+    }
+  }
+
+  let mostTargeted: SeriesRivalrySummary['mostTargeted'];
+  for (const [playerId, accusations] of Object.entries(targetCounts)) {
+    if (!mostTargeted || accusations > mostTargeted.accusations) {
+      mostTargeted = {
+        playerId,
+        displayName: nameOf(playerId),
+        accusations,
+      };
+    }
+  }
+
+  const callouts: SeriesRivalryCallout[] = [];
+  if (mostTargeted && mostTargeted.accusations >= 2) {
+    callouts.push({
+      id: `heat-${mostTargeted.playerId}`,
+      label: 'Public Enemy #1',
+      detail: `${mostTargeted.displayName} took the most heat (${mostTargeted.accusations} accusations this series).`,
+      count: mostTargeted.accusations,
+    });
+  }
+
+  let topRivalry: SeriesRivalrySummary['topRivalry'];
+  let mutualBeef: SeriesRivalrySummary['mutualBeef'];
+
+  if (!anonymousVoting) {
+    for (const [pairKey, times] of Object.entries(pairCounts)) {
+      if (times < 2) continue;
+      const [voterId, targetId] = pairKey.split('->');
+      let maxStreak = 0;
+      let currentStreak = 0;
+      for (const snap of orderedRounds) {
+        const targets = normalizeVoteTargets(snap.votes?.[voterId]);
+        if (targets.includes(targetId)) {
+          currentStreak += 1;
+          if (currentStreak > maxStreak) maxStreak = currentStreak;
+        } else {
+          currentStreak = 0;
+        }
+      }
+      if (
+        !topRivalry ||
+        maxStreak > topRivalry.consecutiveRounds ||
+        (maxStreak === topRivalry.consecutiveRounds && times > topRivalry.times)
+      ) {
+        topRivalry = {
+          voterId,
+          voterName: nameOf(voterId),
+          targetId,
+          targetName: nameOf(targetId),
+          times,
+          consecutiveRounds: maxStreak,
+        };
+      }
+    }
+
+    if (topRivalry) {
+      const detail =
+        topRivalry.consecutiveRounds >= 2
+          ? `${topRivalry.voterName} voted ${topRivalry.targetName} ${topRivalry.consecutiveRounds} rounds in a row.`
+          : `${topRivalry.voterName} accused ${topRivalry.targetName} ${topRivalry.times} times this series.`;
+      callouts.push({
+        id: `rivalry-${topRivalry.voterId}-${topRivalry.targetId}`,
+        label: 'Biggest Vendetta',
+        detail,
+        count: Math.max(topRivalry.consecutiveRounds, topRivalry.times),
+      });
+    }
+
+    for (let i = 0; i < activePlayers.length; i++) {
+      for (let j = i + 1; j < activePlayers.length; j++) {
+        const a = activePlayers[i];
+        const b = activePlayers[j];
+        const aToB = pairCounts[`${a.id}->${b.id}`] || 0;
+        const bToA = pairCounts[`${b.id}->${a.id}`] || 0;
+        if (aToB >= 1 && bToA >= 1 && aToB + bToA >= 2) {
+          const totalVotesBetween = aToB + bToA;
+          if (!mutualBeef || totalVotesBetween > mutualBeef.totalVotesBetween) {
+            mutualBeef = {
+              playerAName: a.displayName,
+              playerBName: b.displayName,
+              totalVotesBetween,
+            };
+          }
+        }
+      }
+    }
+
+    if (mutualBeef) {
+      callouts.push({
+        id: `beef-${mutualBeef.playerAName}-${mutualBeef.playerBName}`,
+        label: 'Mutual Suspicion',
+        detail: `${mutualBeef.playerAName} & ${mutualBeef.playerBName} keep pointing fingers at each other (${mutualBeef.totalVotesBetween} votes exchanged).`,
+        count: mutualBeef.totalVotesBetween,
+      });
+    }
+  }
+
+  return {
+    roundsTracked: orderedRounds.length,
+    mostTargeted,
+    topRivalry,
+    mutualBeef,
+    callouts,
+  };
+}
+
 export function evaluateRoundResult(params: {
   roundNumber: number;
   gameMode: GameMode;
@@ -367,6 +502,7 @@ export function evaluateRoundResult(params: {
   endedEarlyToVote: boolean;
   settings?: GameSettings;
   specialRolesMap?: Record<string, SpecialRoleId>;
+  voteHistory?: SeriesVoteSnapshot[];
 }): RoundResult {
   const {
     roundNumber,
@@ -382,7 +518,12 @@ export function evaluateRoundResult(params: {
     endedEarlyToVote,
     settings,
     specialRolesMap = {},
+    voteHistory,
   } = params;
+
+  const rivalries = voteHistory
+    ? computeSeriesRivalries(voteHistory, players, Boolean(settings?.anonymousVoting))
+    : undefined;
 
   const resolvedCaughtIds =
     caughtPlayerIds && caughtPlayerIds.length > 0
@@ -450,6 +591,7 @@ export function evaluateRoundResult(params: {
       incorrectVoters: [],
       endedEarlyToVote,
       anonymousVoting: settings?.anonymousVoting,
+      rivalries,
     };
   }
 
@@ -506,6 +648,7 @@ export function evaluateRoundResult(params: {
       incorrectVoters,
       endedEarlyToVote,
       anonymousVoting: settings?.anonymousVoting,
+      rivalries,
     };
   }
 
@@ -603,5 +746,6 @@ export function evaluateRoundResult(params: {
     anonymousVoting: settings?.anonymousVoting,
     specialRolesRevealed:
       Object.keys(specialRolesMap).length > 0 ? specialRolesMap : undefined,
+    rivalries,
   };
 }

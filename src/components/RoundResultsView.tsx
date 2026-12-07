@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { CheckCircle2, RotateCcw, Settings2, Trophy, XCircle } from 'lucide-react';
+import { CheckCircle2, Flame, RotateCcw, Settings2, Trophy, XCircle } from 'lucide-react';
 import { Player, RoundResult, SpecialRoleId } from '../types/game';
 
 interface RoundResultsViewProps {
@@ -278,6 +278,32 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Series Rivalry Tracker */}
+      {result.rivalries && result.rivalries.callouts.length > 0 && (
+        <div className="p-5 sm:p-6 rounded-2xl bg-[#141312] border border-[#E26D27]/60 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-lg font-semibold font-display flex items-center gap-2">
+              <Flame className="w-4 h-4 text-[#E26D27]" />
+              <span>Series Rivalry Tracker</span>
+            </h3>
+            <span className="text-xs font-mono-nums text-[#B6ABA0]">
+              {result.rivalries.roundsTracked} rounds tracked
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {result.rivalries.callouts.map((c) => (
+              <div
+                key={c.id}
+                className="p-3.5 rounded-xl bg-[#0A0A09] border border-[#2B2825]"
+              >
+                <p className="text-xs font-semibold text-[#E26D27]">{c.label}</p>
+                <p className="text-xs text-[#F4EBDD] mt-1 leading-relaxed">{c.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Action Buttons */}
       {canControl ? (

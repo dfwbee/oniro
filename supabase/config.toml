@@ -1,0 +1,9 @@
+# ONIRO Supabase Project Configuration
+# Ensures guest players can invoke game-action and admin-api without requiring Supabase Auth login;
+# sensitive operations validate playerToken / admin session tokens inside each Edge Function.
+
+[functions.game-action]
+verify_jwt = false
+
+[functions.admin-api]
+verify_jwt = false

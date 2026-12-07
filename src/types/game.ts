@@ -141,6 +141,41 @@ export interface VoteTally {
   voters: string[];
 }
 
+export interface SeriesVoteSnapshot {
+  roundNumber: number;
+  votes: Record<string, string[]>;
+}
+
+export interface SeriesRivalryCallout {
+  id: string;
+  label: string;
+  detail: string;
+  count: number;
+}
+
+export interface SeriesRivalrySummary {
+  roundsTracked: number;
+  mostTargeted?: {
+    playerId: string;
+    displayName: string;
+    accusations: number;
+  };
+  topRivalry?: {
+    voterId: string;
+    voterName: string;
+    targetId: string;
+    targetName: string;
+    times: number;
+    consecutiveRounds: number;
+  };
+  mutualBeef?: {
+    playerAName: string;
+    playerBName: string;
+    totalVotesBetween: number;
+  };
+  callouts: SeriesRivalryCallout[];
+}
+
 export interface RoundResult {
   roundNumber: number;
   gameMode: GameMode;
@@ -165,6 +200,7 @@ export interface RoundResult {
   endedEarlyToVote: boolean;
   anonymousVoting?: boolean;
   specialRolesRevealed?: Record<string, SpecialRoleId>;
+  rivalries?: SeriesRivalrySummary;
 }
 
 export interface ChatMessage {

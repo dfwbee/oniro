@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { CATEGORIES, getCategoryName } from '../data/wordBank';
 import { CategoryId, WordEntry } from '../types/game';
-import { apiUrl } from '../utils/api';
+import { invokeAdminApi } from '../services/onlineBackend';
 
 interface AdminPortalProps {
   words: WordEntry[];
@@ -55,8 +55,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [formError, setFormError] = useState('');
 
   const fetchAdminStatus = () => {
-    fetch(apiUrl('/api/admin/status'))
-      .then((res) => (res.ok ? res.json() : null))
+    invokeAdminApi<{ configured: boolean; usingEnvSecret: boolean }>({
+      action: 'status',
+    })
       .then((data) => {
         if (data && typeof data.configured === 'boolean') {
           setAdminStatus(data);
@@ -70,21 +71,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   }, []);
 
   const loadOverview = (token: string) => {
-    fetch(apiUrl('/api/admin/overview'), {
-      headers: { Authorization: `Bearer ${token}` },
+    invokeAdminApi<AdminOverview>({
+      action: 'overview',
+      adminToken: token,
     })
-      .then((res) => {
-        if (res.status === 401) {
-          setAdminToken(null);
-          setOverview(null);
-          return null;
-        }
-        return res.ok ? res.json() : null;
-      })
       .then((data) => {
         if (data) setOverview(data);
       })
-      .catch(() => {});
+      .catch(() => {
+        setAdminToken(null);
+        setOverview(null);
+      });
   };
 
   useEffect(() => {
@@ -97,58 +94,25 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     e.preventDefault();
     setAuthError('');
     try {
-      const res = await fetch(apiUrl('/api/admin/auth'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ passcode }),
+      const data = await invokeAdminApi<{ token: string }>({
+        action: 'auth',
+        passcode,
       });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        setAuthError(err.error || 'Invalid admin passcode.');
-        if (res.status === 403) {
-          fetchAdminStatus();
-        }
-        return;
-      }
-      const data = await res.json();
       setAdminToken(data.token);
       setPasscode('');
-    } catch {
-      setAuthError('Unable to reach Oniro server.');
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Unable to verify admin passcode.'
+      );
+      fetchAdminStatus();
     }
   };
 
   const handleClaimAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setAuthError('');
-    if (passcode.length < 8) {
-      setAuthError('Passcode must be at least 8 characters.');
-      return;
-    }
-    if (passcode !== confirmPasscode) {
-      setAuthError('Passcodes do not match.');
-      return;
-    }
-    try {
-      const res = await fetch(apiUrl('/api/admin/claim'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ passcode }),
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        setAuthError(err.error || 'Failed to set admin passcode.');
-        fetchAdminStatus();
-        return;
-      }
-      const data = await res.json();
-      setAdminToken(data.token);
-      setAdminStatus({ configured: true, usingEnvSecret: false });
-      setPasscode('');
-      setConfirmPasscode('');
-    } catch {
-      setAuthError('Unable to reach Oniro server.');
-    }
+    setAuthError(
+      'Set ADMIN_PASSCODE in Supabase Edge Function secrets (supabase secrets set ADMIN_PASSCODE="...") to unlock admin login.'
+    );
   };
 
   const handleAddWord = async (e: React.FormEvent) => {
@@ -162,52 +126,43 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       return;
     }
 
-    const res = await fetch(apiUrl('/api/admin/words'), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${adminToken}`,
-      },
-      body: JSON.stringify({
+    try {
+      await invokeAdminApi({
+        action: 'add_word',
+        adminToken,
         word: cleanWord,
         category: newCategory,
         hint: cleanHint,
         relatedWord: newRelated.trim() || cleanWord,
-      }),
-    });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      setFormError(err.error || 'Failed to add word.');
-      return;
+      });
+      setNewWord('');
+      setNewHint('');
+      setNewRelated('');
+      onRefreshFromServer();
+      loadOverview(adminToken);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Failed to add word.');
     }
-
-    setNewWord('');
-    setNewHint('');
-    setNewRelated('');
-    onRefreshFromServer();
-    loadOverview(adminToken);
   };
 
   const handleToggleWord = async (entry: WordEntry) => {
     if (!adminToken) return;
-    await fetch(apiUrl(`/api/admin/words/${entry.id}`), {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${adminToken}`,
-      },
-      body: JSON.stringify({ isActive: !entry.isActive }),
-    });
+    await invokeAdminApi({
+      action: 'toggle_word',
+      adminToken,
+      id: entry.id,
+      isActive: !entry.isActive,
+    }).catch(() => {});
     onRefreshFromServer();
   };
 
   const handleDeleteWord = async (id: string) => {
     if (!adminToken) return;
-    await fetch(apiUrl(`/api/admin/words/${id}`), {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${adminToken}` },
-    });
+    await invokeAdminApi({
+      action: 'delete_word',
+      adminToken,
+      id,
+    }).catch(() => {});
     onRefreshFromServer();
   };
 
@@ -251,10 +206,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <h1 className="mt-4 text-2xl font-semibold font-display">
-                Set Admin Passcode
+                Admin Secret Required
               </h1>
               <p className="mt-1 text-sm text-[#B6ABA0]">
-                No server passcode secret is set yet. Set your admin passcode below for this running server, or configure <code className="text-[#F4EBDD]">ADMIN_PASSCODE</code> in AI Studio Secrets for permanent deploys.
+                Configure <code className="text-[#F4EBDD]">ADMIN_PASSCODE</code> in Supabase Edge Function secrets (<code className="text-[#F4EBDD]">supabase secrets set ADMIN_PASSCODE="..."</code>) to unlock admin controls.
               </p>
               <form onSubmit={handleClaimAdmin} className="mt-5 space-y-3">
                 <input
@@ -344,10 +299,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 <button
                   onClick={() => {
                     if (adminToken) {
-                      fetch(apiUrl('/api/admin/logout'), {
-                        method: 'POST',
-                        headers: { Authorization: `Bearer ${adminToken}` },
-                      }).catch(() => {});
+                      invokeAdminApi({ action: 'logout', adminToken }).catch(() => {});
                     }
                     setAdminToken(null);
                     setOverview(null);

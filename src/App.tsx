@@ -11,6 +11,7 @@ import { PassThePhoneGame } from './components/PassThePhoneGame';
 import { StatsModal } from './components/StatsModal';
 import { WordBankModal } from './components/WordBankModal';
 import { DEFAULT_WORD_BANK } from './data/wordBank';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import {
   CategoryId,
   CategoryMeta,
@@ -25,7 +26,13 @@ import {
   PlayEntryMode,
   WordEntry,
 } from './types/game';
-import { apiUrl, wsUrl } from './utils/api';
+import { supabase } from './lib/supabase';
+import {
+  fetchRoomMessages,
+  fetchWordsFromSupabase,
+  invokeGameAction,
+  subscribeToSupabaseRoom,
+} from './services/onlineBackend';
 import { afrobeatMusic } from './utils/music';
 import { soundFX } from './utils/sound';
 import {
@@ -87,9 +94,11 @@ export default function App() {
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(
     () => window.location.pathname.replace(/\/+$/, '') === '/admin'
   );
-  const [showIntro, setShowIntro] = useState<boolean>(
-    () => window.location.pathname.replace(/\/+$/, '') !== '/admin'
-  );
+  const [showIntro, setShowIntro] = useState<boolean>(() => {
+    const isAdmin = window.location.pathname.replace(/\/+$/, '') === '/admin';
+    const hasRoomInvite = Boolean(new URLSearchParams(window.location.search).get('room'));
+    return !isAdmin && !hasRoomInvite;
+  });
   const [view, setView] = useState<AppView>(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('room') ? 'setup' : 'landing';
@@ -110,7 +119,23 @@ export default function App() {
   const [friends, setFriends] = useState<FriendEntry[]>(() => loadFriendsList());
   const [wordBank, setWordBank] = useState<WordEntry[]>(() => {
     const localCustom = loadLocalCustomWords<WordEntry>();
-    return [...localCustom, ...DEFAULT_WORD_BANK];
+    let cachedServer: WordEntry[] = [];
+    try {
+      const raw = localStorage.getItem('oniro_cached_server_words_v1');
+      if (raw) cachedServer = JSON.parse(raw);
+    } catch {
+      // ignore
+    }
+    const baseById = new Map<string, WordEntry>();
+    for (const w of DEFAULT_WORD_BANK) baseById.set(w.id, w);
+    for (const sw of cachedServer) baseById.set(sw.id, sw);
+    const mergedBase = Array.from(baseById.values());
+    return [
+      ...localCustom.filter(
+        (lw) => !mergedBase.some((bw) => bw.word.toLowerCase() === lw.word.toLowerCase())
+      ),
+      ...mergedBase,
+    ];
   });
 
   const [settings, setSettings] = useState<GameSettings>(() => ({
@@ -126,12 +151,11 @@ export default function App() {
   const [statsOpen, setStatsOpen] = useState(false);
   const [audioSettingsOpen, setAudioSettingsOpen] = useState(false);
 
-  // Online WebSocket & Reconnection State
-  const wsRef = useRef<WebSocket | null>(null);
-  const manualLeaveRef = useRef<boolean>(false);
-  const reconnectAttemptRef = useRef<number>(0);
-  const reconnectTimerRef = useRef<number | null>(null);
+  // Online Supabase Realtime & Session State
+  const realtimeChannelRef = useRef<RealtimeChannel | null>(null);
   const activeRoomCodeRef = useRef<string | null>(null);
+  const myPlayerTokenRef = useRef<string | null>(null);
+  const fetchedCardRoundRef = useRef<number>(0);
 
   const [onlineRoom, setOnlineRoom] = useState<OnlineRoomSnapshot | null>(null);
   const [myOnlineId, setMyOnlineId] = useState<string | null>(null);
@@ -139,6 +163,7 @@ export default function App() {
   const [onlineError, setOnlineError] = useState<string | null>(null);
   const [onlineConnecting, setOnlineConnecting] = useState(false);
   const [connectionState, setConnectionState] = useState<'connected' | 'reconnecting'>('connected');
+  const [serverClockOffsetMs, setServerClockOffsetMs] = useState<number>(0);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [reactions, setReactions] = useState<EmojiReactionEvent[]>([]);
   const [incomingRtcSignal, setIncomingRtcSignal] = useState<{
@@ -150,19 +175,32 @@ export default function App() {
   const recordedOnlineRoundRef = useRef<number>(0);
 
   const fetchWordsFromServer = () => {
-    fetch(apiUrl('/api/words'))
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && Array.isArray(data.words)) {
-          const localCustom = loadLocalCustomWords<WordEntry>();
-          const merged = [
-            ...localCustom.filter(
-              (lw) => !data.words.some((sw: WordEntry) => sw.word === lw.word)
-            ),
-            ...data.words,
-          ];
-          setWordBank(merged);
+    fetchWordsFromSupabase()
+      .then((serverWords) => {
+        if (!serverWords || serverWords.length === 0) return;
+        try {
+          localStorage.setItem(
+            'oniro_cached_server_words_v1',
+            JSON.stringify(serverWords)
+          );
+        } catch {
+          // ignore
         }
+        const byId = new Map<string, WordEntry>();
+        for (const w of DEFAULT_WORD_BANK) byId.set(w.id, w);
+        for (const sw of serverWords) byId.set(sw.id, sw);
+        const combinedServer = Array.from(byId.values());
+        const localCustom = loadLocalCustomWords<WordEntry>();
+        const merged = [
+          ...localCustom.filter(
+            (lw) =>
+              !combinedServer.some(
+                (sw) => sw.word.toLowerCase() === lw.word.toLowerCase()
+              )
+          ),
+          ...combinedServer,
+        ];
+        setWordBank(merged);
       })
       .catch(() => {});
   };
@@ -185,14 +223,62 @@ export default function App() {
     return () => {
       unsubSfx();
       window.removeEventListener('popstate', onPopState);
-      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+      if (realtimeChannelRef.current && supabase) {
+        supabase.removeChannel(realtimeChannelRef.current);
+        realtimeChannelRef.current = null;
+      }
     };
   }, []);
 
-  // Record online round results once into local stats
+  // Record online round results once into local stats & fetch private card per round
   useEffect(() => {
+    if (!onlineRoom || !myOnlineId) return;
+
     if (
-      onlineRoom?.phase === 'RESULTS' &&
+      onlineRoom.kickedPlayerIds &&
+      onlineRoom.kickedPlayerIds.includes(myOnlineId)
+    ) {
+      if (realtimeChannelRef.current && supabase) {
+        supabase.removeChannel(realtimeChannelRef.current);
+        realtimeChannelRef.current = null;
+      }
+      activeRoomCodeRef.current = null;
+      myPlayerTokenRef.current = null;
+      setOnlineError('Removed from room by host.');
+      setOnlineRoom(null);
+      setMyOnlineId(null);
+      setMyOnlineCard(null);
+      setView('setup');
+      return;
+    }
+
+    if (
+      onlineRoom.roundNumber > 0 &&
+      (onlineRoom.phase === 'DISCUSSION' ||
+        onlineRoom.phase === 'CLUE_ROUND' ||
+        onlineRoom.phase === 'VOTING' ||
+        onlineRoom.phase === 'FINAL_GUESS') &&
+      fetchedCardRoundRef.current !== onlineRoom.roundNumber &&
+      myPlayerTokenRef.current
+    ) {
+      fetchedCardRoundRef.current = onlineRoom.roundNumber;
+      invokeGameAction({
+        action: 'room:get_my_card',
+        roomCode: onlineRoom.roomCode,
+        playerId: myOnlineId,
+        playerToken: myPlayerTokenRef.current,
+      })
+        .then((res) => {
+          setMyOnlineCard(res.myCard ?? null);
+          if (res.serverNow) {
+            setServerClockOffsetMs(res.serverNow - Date.now());
+          }
+        })
+        .catch(() => {});
+    }
+
+    if (
+      onlineRoom.phase === 'RESULTS' &&
       onlineRoom.lastResult &&
       recordedOnlineRoundRef.current !== onlineRoom.lastResult.roundNumber
     ) {
@@ -204,216 +290,275 @@ export default function App() {
       );
       setStats(updated);
     }
-  }, [onlineRoom]);
+  }, [onlineRoom, myOnlineId]);
 
-  const connectWebSocket = (onOpenSend: (ws: WebSocket) => void) => {
-    if (reconnectTimerRef.current) {
-      clearTimeout(reconnectTimerRef.current);
-      reconnectTimerRef.current = null;
+  const attachRoomSubscription = async (
+    roomCode: string,
+    playerId: string,
+    playerToken: string,
+    room: OnlineRoomSnapshot,
+    myCard: PlayerCardSecret | null,
+    serverNow?: number
+  ) => {
+    if (realtimeChannelRef.current && supabase) {
+      await supabase.removeChannel(realtimeChannelRef.current);
+      realtimeChannelRef.current = null;
     }
-    if (wsRef.current) {
-      wsRef.current.close();
-      wsRef.current = null;
+
+    activeRoomCodeRef.current = roomCode;
+    myPlayerTokenRef.current = playerToken;
+    fetchedCardRoundRef.current = myCard ? room.roundNumber : 0;
+    if (serverNow) {
+      setServerClockOffsetMs(serverNow - Date.now());
     }
-    manualLeaveRef.current = false;
-    setOnlineConnecting(true);
-    setOnlineError(null);
+    setMyOnlineId(playerId);
+    setOnlineRoom(room);
+    setMyOnlineCard(myCard);
+    recordedOnlineRoundRef.current = 0;
 
-    const ws = new WebSocket(wsUrl());
-    wsRef.current = ws;
+    sessionStorage.setItem(
+      `oniro_session_${roomCode}`,
+      JSON.stringify({ playerId, playerToken })
+    );
 
-    ws.onopen = () => {
-      setOnlineConnecting(false);
-      setConnectionState('connected');
-      reconnectAttemptRef.current = 0;
-      onOpenSend(ws);
-    };
+    const history = await fetchRoomMessages(roomCode).catch(() => []);
+    setChatMessages(history);
 
-    ws.onmessage = (event) => {
-      try {
-        const msg = JSON.parse(event.data);
-        if (msg.type === 'room:joined') {
-          activeRoomCodeRef.current = msg.roomCode;
-          setMyOnlineId(msg.playerId);
-          setOnlineRoom(msg.room);
-          setChatMessages(msg.room?.chatMessages || []);
-          setMyOnlineCard(null);
-          recordedOnlineRoundRef.current = 0;
-          sessionStorage.setItem(
-            `oniro_session_${msg.roomCode}`,
-            JSON.stringify({
-              playerId: msg.playerId,
-              playerToken: msg.playerToken,
-            })
-          );
-          setView('online_room');
-        } else if (msg.type === 'room:state') {
-          setOnlineRoom(msg.room);
-          if (Array.isArray(msg.room?.chatMessages)) {
-            setChatMessages(msg.room.chatMessages);
-          }
-        } else if (msg.type === 'room:private_card') {
-          setMyOnlineCard(msg.card);
-        } else if (msg.type === 'room:chat_message' && msg.message) {
-          setChatMessages((prev) => {
-            if (prev.some((m) => m.id === msg.message.id)) return prev;
-            return [...prev, msg.message].slice(-80);
-          });
-        } else if (msg.type === 'room:reaction' && msg.reaction) {
-          const rx: EmojiReactionEvent = msg.reaction;
-          setReactions((prev) => [...prev.slice(-5), rx]);
-          setTimeout(() => {
-            setReactions((prev) => prev.filter((item) => item.id !== rx.id));
-          }, 2600);
-        } else if (msg.type === 'rtc:signal') {
-          rtcSeqRef.current += 1;
-          setIncomingRtcSignal({
-            fromPlayerId: msg.fromPlayerId,
-            signal: msg.signal,
-            seq: rtcSeqRef.current,
-          });
-        } else if (msg.type === 'room:error') {
-          setOnlineError(msg.message || 'Connection error');
-          setOnlineConnecting(false);
-        } else if (msg.type === 'room:kicked') {
-          manualLeaveRef.current = true;
-          activeRoomCodeRef.current = null;
-          setOnlineError(msg.message || 'Removed from room.');
-          setOnlineRoom(null);
-          setView('setup');
-        }
-      } catch {
-        // ignore malformed packets
-      }
-    };
-
-    ws.onclose = () => {
-      if (manualLeaveRef.current || !activeRoomCodeRef.current) return;
-      const roomCode = activeRoomCodeRef.current;
-      let savedSession: { playerId?: string; playerToken?: string } = {};
-      try {
-        const raw = sessionStorage.getItem(`oniro_session_${roomCode}`);
-        if (raw) savedSession = JSON.parse(raw);
-      } catch {
-        // ignore
-      }
-      if (!savedSession.playerId || !savedSession.playerToken) return;
-
-      setConnectionState('reconnecting');
-      const delay = Math.min(8000, 1000 * Math.pow(1.6, reconnectAttemptRef.current));
-      reconnectAttemptRef.current += 1;
-      reconnectTimerRef.current = window.setTimeout(() => {
-        connectWebSocket((reWs) => {
-          reWs.send(
-            JSON.stringify({
-              type: 'room:join',
-              roomCode,
-              playerId: savedSession.playerId,
-              playerToken: savedSession.playerToken,
-            })
-          );
+    realtimeChannelRef.current = subscribeToSupabaseRoom(roomCode, playerId, {
+      onRoomUpdate: (nextRoom) => {
+        setOnlineRoom(nextRoom);
+      },
+      onChatMessage: (msg) => {
+        setChatMessages((prev) => {
+          if (prev.some((m) => m.id === msg.id)) return prev;
+          return [...prev, msg].slice(-80);
         });
-      }, delay);
-    };
+      },
+      onReaction: (rx) => {
+        setReactions((prev) => [...prev.slice(-5), rx]);
+        setTimeout(() => {
+          setReactions((prev) => prev.filter((item) => item.id !== rx.id));
+        }, 2600);
+      },
+      onRtcSignal: (fromPlayerId, signal) => {
+        rtcSeqRef.current += 1;
+        setIncomingRtcSignal({
+          fromPlayerId,
+          signal,
+          seq: rtcSeqRef.current,
+        });
+      },
+      onStatusChange: (st) => {
+        setConnectionState(st);
+      },
+    });
 
-    ws.onerror = () => {
-      setOnlineConnecting(false);
-      if (!activeRoomCodeRef.current) {
-        setOnlineError('Unable to connect to Oniro multiplayer server.');
-      }
-    };
+    setView('online_room');
   };
 
-  const handleCreateOnlineRoom = (
+  const handleCreateOnlineRoom = async (
     hostName: string,
     avatarId: string,
     options?: { visibility: 'private' | 'public'; roomName?: string }
   ) => {
-    connectWebSocket((ws) => {
-      ws.send(
-        JSON.stringify({
-          type: 'room:create',
-          displayName: hostName,
-          avatarId,
-          visibility: options?.visibility || 'private',
-          roomName: options?.roomName,
-          settings: {
-            ...settings,
-            customCategories,
-            customWords: loadLocalCustomWords<WordEntry>(),
-          },
-        })
+    setOnlineConnecting(true);
+    setOnlineError(null);
+    try {
+      const res = await invokeGameAction({
+        action: 'room:create',
+        displayName: hostName,
+        avatarId,
+        visibility: options?.visibility || 'private',
+        roomName: options?.roomName,
+        settings: {
+          ...settings,
+          customCategories,
+          customWords: loadLocalCustomWords<WordEntry>(),
+        },
+      });
+      if (res.roomCode && res.playerId && res.playerToken && res.room) {
+        await attachRoomSubscription(
+          res.roomCode,
+          res.playerId,
+          res.playerToken,
+          res.room,
+          res.myCard ?? null,
+          res.serverNow
+        );
+      }
+    } catch (err) {
+      setOnlineError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to create Oniro multiplayer room.'
       );
-    });
+    } finally {
+      setOnlineConnecting(false);
+    }
   };
 
-  const handleJoinOnlineRoom = (
+  const handleJoinOnlineRoom = async (
     roomCode: string,
     displayName: string,
     avatarId: string,
     options?: { asSpectator?: boolean }
   ) => {
-    if (!roomCode) {
+    const cleanCode = roomCode.trim().toUpperCase();
+    if (!cleanCode) {
       setOnlineError('Please enter a room code.');
       return;
     }
     let savedSession: { playerId?: string; playerToken?: string } = {};
     try {
-      const raw = sessionStorage.getItem(`oniro_session_${roomCode}`);
+      const raw = sessionStorage.getItem(`oniro_session_${cleanCode}`);
       if (raw) savedSession = JSON.parse(raw);
     } catch {
       // ignore
     }
 
-    connectWebSocket((ws) => {
-      ws.send(
-        JSON.stringify({
-          type: 'room:join',
-          roomCode,
-          displayName,
-          avatarId,
-          asSpectator: options?.asSpectator,
-          playerId: savedSession.playerId,
-          playerToken: savedSession.playerToken,
-        })
+    setOnlineConnecting(true);
+    setOnlineError(null);
+    try {
+      const res = await invokeGameAction({
+        action: 'room:join',
+        roomCode: cleanCode,
+        displayName,
+        avatarId,
+        asSpectator: options?.asSpectator,
+        playerId: savedSession.playerId,
+        playerToken: savedSession.playerToken,
+      });
+      if (res.roomCode && res.playerId && res.playerToken && res.room) {
+        await attachRoomSubscription(
+          res.roomCode,
+          res.playerId,
+          res.playerToken,
+          res.room,
+          res.myCard ?? null,
+          res.serverNow
+        );
+      }
+    } catch (err) {
+      setOnlineError(
+        err instanceof Error ? err.message : 'Unable to join room.'
       );
-    });
+    } finally {
+      setOnlineConnecting(false);
+    }
   };
 
-  const handleQuickMatch = (displayName: string) => {
-    connectWebSocket((ws) => {
-      ws.send(
-        JSON.stringify({
-          type: 'room:quick_match',
-          displayName,
-          avatarId: 'default',
-          settings: {
-            ...settings,
-            customCategories,
-            customWords: loadLocalCustomWords<WordEntry>(),
-          },
-        })
+  const handleQuickMatch = async (displayName: string) => {
+    setOnlineConnecting(true);
+    setOnlineError(null);
+    try {
+      const res = await invokeGameAction({
+        action: 'room:quick_match',
+        displayName,
+        avatarId: 'default',
+        settings: {
+          ...settings,
+          customCategories,
+          customWords: loadLocalCustomWords<WordEntry>(),
+        },
+      });
+      if (res.roomCode && res.playerId && res.playerToken && res.room) {
+        await attachRoomSubscription(
+          res.roomCode,
+          res.playerId,
+          res.playerToken,
+          res.room,
+          res.myCard ?? null,
+          res.serverNow
+        );
+      }
+    } catch (err) {
+      setOnlineError(
+        err instanceof Error ? err.message : 'Unable to find quick match.'
       );
-    });
+    } finally {
+      setOnlineConnecting(false);
+    }
   };
 
   const handleSendOnlineAction = (payload: Record<string, unknown>) => {
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify(payload));
+    const actionType = String(payload.type || payload.action || '');
+    const roomCode = activeRoomCodeRef.current;
+    const playerId = myOnlineId;
+    const playerToken = myPlayerTokenRef.current;
+    if (!roomCode || !playerId || !playerToken) return;
+
+    if (actionType === 'room:reaction') {
+      const senderName =
+        onlineRoom?.players.find((p) => p.id === playerId)?.displayName ||
+        'Player';
+      const reaction: EmojiReactionEvent = {
+        id: `rx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        senderId: playerId,
+        senderName,
+        emoji: String(payload.emoji || '').slice(0, 8),
+        timestamp: Date.now(),
+      };
+      realtimeChannelRef.current
+        ?.send({
+          type: 'broadcast',
+          event: 'reaction',
+          payload: { reaction },
+        })
+        .catch(() => {});
+      return;
     }
+
+    if (actionType === 'rtc:signal') {
+      realtimeChannelRef.current
+        ?.send({
+          type: 'broadcast',
+          event: 'rtc_signal',
+          payload: {
+            fromPlayerId: playerId,
+            targetPlayerId: String(payload.targetPlayerId || ''),
+            signal: payload.signal,
+          },
+        })
+        .catch(() => {});
+      return;
+    }
+
+    invokeGameAction({
+      ...payload,
+      action: actionType,
+      roomCode,
+      playerId,
+      playerToken,
+    })
+      .then((res) => {
+        if (res.serverNow) {
+          setServerClockOffsetMs(res.serverNow - Date.now());
+        }
+        if (res.room) {
+          setOnlineRoom(res.room);
+        }
+        if (res.myCard !== undefined) {
+          if (res.room) fetchedCardRoundRef.current = res.room.roundNumber;
+          setMyOnlineCard(res.myCard);
+        }
+      })
+      .catch((err) => {
+        if (actionType !== 'room:sync_timer') {
+          setOnlineError(
+            err instanceof Error ? err.message : 'Action failed.'
+          );
+        }
+      });
   };
 
   const handleLeaveOnlineRoom = () => {
-    manualLeaveRef.current = true;
+    if (realtimeChannelRef.current && supabase) {
+      supabase.removeChannel(realtimeChannelRef.current);
+      realtimeChannelRef.current = null;
+    }
     activeRoomCodeRef.current = null;
-    if (reconnectTimerRef.current) {
-      clearTimeout(reconnectTimerRef.current);
-      reconnectTimerRef.current = null;
-    }
-    if (wsRef.current) {
-      wsRef.current.close();
-      wsRef.current = null;
-    }
+    myPlayerTokenRef.current = null;
+    fetchedCardRoundRef.current = 0;
     setOnlineRoom(null);
     setMyOnlineId(null);
     setMyOnlineCard(null);
@@ -588,6 +733,7 @@ export default function App() {
           myPlayerId={myOnlineId}
           myCard={myOnlineCard}
           connectionState={connectionState}
+          serverClockOffsetMs={serverClockOffsetMs}
           chatMessages={chatMessages}
           reactions={reactions}
           incomingRtcSignal={incomingRtcSignal}

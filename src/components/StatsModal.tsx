@@ -1,5 +1,10 @@
-import React from 'react';
-import { Award, History, Trash2, Trophy, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Award, Globe, History, Trash2, Trophy, X } from 'lucide-react';
+import { isSupabaseConfigured } from '../lib/supabase';
+import {
+  CloudLeaderboardEntry,
+  fetchGlobalLeaderboard,
+} from '../services/onlineBackend';
 import { LocalProfileStats } from '../types/game';
 
 interface StatsModalProps {
@@ -23,6 +28,19 @@ export const StatsModal: React.FC<StatsModalProps> = ({
   stats,
   onResetStats,
 }) => {
+  const [boardTab, setBoardTab] = useState<'local' | 'global'>('local');
+  const [globalBoard, setGlobalBoard] = useState<CloudLeaderboardEntry[]>([]);
+  const [loadingGlobal, setLoadingGlobal] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || !isSupabaseConfigured) return;
+    setLoadingGlobal(true);
+    fetchGlobalLeaderboard()
+      .then((rows) => setGlobalBoard(rows))
+      .catch(() => {})
+      .finally(() => setLoadingGlobal(false));
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const rankedPlayers = Object.values(stats.leaderboard).sort(
@@ -92,12 +110,41 @@ export const StatsModal: React.FC<StatsModalProps> = ({
 
         {/* Leaderboard */}
         <div className="mt-6">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-lg font-semibold font-display flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-[#E26D27]" />
-              <span>Leaderboard</span>
-            </h3>
-            {stats.totalGames > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-3">
+              <h3 className="text-lg font-semibold font-display flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-[#E26D27]" />
+                <span>Leaderboard</span>
+              </h3>
+              {isSupabaseConfigured && (
+                <div className="flex items-center rounded-lg bg-[#0A0A09] border border-[#2B2825] p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setBoardTab('local')}
+                    className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer ${
+                      boardTab === 'local'
+                        ? 'bg-[#E26D27] text-[#0A0A09]'
+                        : 'text-[#B6ABA0] hover:text-[#F4EBDD]'
+                    }`}
+                  >
+                    This Device
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBoardTab('global')}
+                    className={`px-2.5 py-1 rounded-md font-semibold flex items-center gap-1 cursor-pointer ${
+                      boardTab === 'global'
+                        ? 'bg-[#E26D27] text-[#0A0A09]'
+                        : 'text-[#B6ABA0] hover:text-[#F4EBDD]'
+                    }`}
+                  >
+                    <Globe className="w-3 h-3" />
+                    <span>Global Online</span>
+                  </button>
+                </div>
+              )}
+            </div>
+            {boardTab === 'local' && stats.totalGames > 0 && (
               <button
                 onClick={onResetStats}
                 className="text-xs text-[#B6ABA0] hover:text-[#FF7A66] flex items-center gap-1.5 py-1.5 px-3 rounded-lg hover:bg-[#0A0A09] transition-colors cursor-pointer"
@@ -108,7 +155,46 @@ export const StatsModal: React.FC<StatsModalProps> = ({
             )}
           </div>
 
-          {rankedPlayers.length === 0 ? (
+          {boardTab === 'global' ? (
+            loadingGlobal ? (
+              <div className="p-6 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-center text-sm text-[#B6ABA0]">
+                Loading global standings...
+              </div>
+            ) : globalBoard.length === 0 ? (
+              <div className="p-6 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-center text-sm text-[#B6ABA0]">
+                No online rounds synced yet. Finish an Online Room round to rank globally!
+              </div>
+            ) : (
+              <div className="divide-y divide-[#2B2825] rounded-xl bg-[#0A0A09] border border-[#2B2825] overflow-hidden">
+                {globalBoard.map((entry, idx) => (
+                  <div
+                    key={entry.playerKey}
+                    className="flex items-center justify-between px-4 py-3 gap-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-6 text-sm font-mono-nums font-semibold text-[#E26D27]">
+                        #{idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[#F4EBDD] truncate">
+                          {entry.displayName}
+                        </p>
+                        <p className="text-xs text-[#B6ABA0]">
+                          {entry.wins} wins · {entry.gamesPlayed} rounds
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="font-mono-nums font-semibold text-lg text-[#E26D27]">
+                        {entry.points}
+                      </span>
+                      <span className="text-xs text-[#B6ABA0] ml-1">pts</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )
+          ) : rankedPlayers.length === 0 ? (
             <div className="p-6 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-center text-sm text-[#B6ABA0]">
               No rounds recorded yet. Play your first game to rank the squad!
             </div>

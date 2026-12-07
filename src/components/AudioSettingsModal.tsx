@@ -7,11 +7,13 @@ import {
   Plus,
   RotateCcw,
   Sliders,
+  Smartphone,
   Upload,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
+import { haptics } from '../utils/haptics';
 import { afrobeatMusic } from '../utils/music';
 import { soundFX } from '../utils/sound';
 
@@ -28,6 +30,7 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
 }) => {
   const [musicState, setMusicState] = useState(() => afrobeatMusic.getState());
   const [sfxState, setSfxState] = useState(() => soundFX.getState());
+  const [hapticsEnabled, setHapticsEnabled] = useState(() => haptics.isEnabled());
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -37,9 +40,13 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
     const unsubSfx = soundFX.subscribe(() => {
       setSfxState(soundFX.getState());
     });
+    const unsubHaptics = haptics.subscribe(() => {
+      setHapticsEnabled(haptics.isEnabled());
+    });
     return () => {
       unsubMusic();
       unsubSfx();
+      unsubHaptics();
     };
   }, []);
 
@@ -81,7 +88,7 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-3xl bg-[#141312] border border-[#2B2825] text-[#F4EBDD] shadow-2xl overflow-hidden"
+        className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl bg-[#141312] border border-[#2B2825] text-[#F4EBDD] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-6 py-5 border-b border-[#2B2825] flex items-center justify-between gap-4">
@@ -90,9 +97,9 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
               <Sliders className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-xl font-semibold font-display">Audio Settings</h2>
+              <h2 className="text-xl font-semibold font-display">Audio & Haptics</h2>
               <p className="text-xs text-[#B6ABA0]">
-                Control Music & Sound Effects loudness
+                Control Music, Sound Effects & Mobile Vibration Cues
               </p>
             </div>
           </div>
@@ -292,6 +299,51 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
               <span className="w-11 text-right font-mono-nums text-xs font-semibold text-[#F4EBDD]">
                 {sfxPct}%
               </span>
+            </div>
+          </div>
+
+          {/* MOBILE HAPTICS CARD */}
+          <div className="p-5 rounded-2xl bg-[#0A0A09] border border-[#2B2825] flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#E26D27] flex items-center gap-1.5">
+                <Smartphone className="w-3.5 h-3.5" />
+                <span>Mobile Haptics</span>
+              </p>
+              <p className="text-xs text-[#B6ABA0] mt-1">
+                {haptics.isSupported()
+                  ? 'Subtle vibrations on card peek, vote lock & final 5s countdown'
+                  : 'Phone vibration cues (active on supported mobile browsers)'}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              {haptics.isSupported() && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!hapticsEnabled) haptics.setEnabled(true);
+                    haptics.voteLock();
+                  }}
+                  className="min-h-[36px] px-3 rounded-xl bg-[#141312] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] hover:border-[#E26D27] cursor-pointer"
+                >
+                  Buzz
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !hapticsEnabled;
+                  haptics.setEnabled(next);
+                  if (next) haptics.cardPeek();
+                }}
+                className={`min-h-[36px] px-3.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+                  hapticsEnabled
+                    ? 'bg-[#E26D27] border-[#E26D27] text-[#0A0A09]'
+                    : 'bg-[#141312] border-[#2B2825] text-[#B6ABA0] hover:border-[#E26D27]'
+                }`}
+              >
+                {hapticsEnabled ? 'On' : 'Off'}
+              </button>
             </div>
           </div>
 

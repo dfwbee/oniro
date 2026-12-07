@@ -17,10 +17,12 @@ import {
   Player,
   PlayerCardSecret,
   RoundResult,
+  SeriesVoteSnapshot,
   SpecialRoleId,
   TriviaQuestion,
   WordEntry,
 } from '../types/game';
+import { haptics } from '../utils/haptics';
 import { soundFX } from '../utils/sound';
 import { loadUsedWordIds, saveUsedWordIds } from '../utils/storage';
 import { CountdownRing } from './CountdownRing';
@@ -101,11 +103,15 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
     settings.finalGuessSeconds || 45
   );
   const [roundResult, setRoundResult] = useState<RoundResult | null>(null);
+  const [seriesVoteHistory, setSeriesVoteHistory] = useState<SeriesVoteSnapshot[]>([]);
 
   const warnedRef = useRef(false);
 
   const prepareNewRound = (nextRoundNum: number, prevUsedIds: string[]) => {
     soundFX.stopVotingTick();
+    if (nextRoundNum === 1) {
+      setSeriesVoteHistory([]);
+    }
     if (isTriviaMode) {
       const { question, nextUsedIds } = pickTriviaQuestion(TRIVIA_BANK, usedTriviaIds);
       setRoundNumber(nextRoundNum);
@@ -191,10 +197,15 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
         if (prev <= 1) {
           clearInterval(timer);
           if (settings.soundEnabled) soundFX.playTimerExpired();
+          haptics.timerExpired();
           enterVotingPhase(false);
           return 0;
         }
-        return prev - 1;
+        const next = prev - 1;
+        if (next <= 5 && next >= 1) {
+          haptics.countdownTick(next);
+        }
+        return next;
       });
     }, 1000);
 
@@ -223,6 +234,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
           clearInterval(timer);
           soundFX.stopVotingTick();
           if (settings.soundEnabled) soundFX.playTimerExpired();
+          haptics.timerExpired();
           if (selectedSuspectIds.length > 0) {
             handleLockOutLoudAccusation(selectedSuspectIds);
           } else {
@@ -231,7 +243,11 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
           }
           return 0;
         }
-        return prev - 1;
+        const next = prev - 1;
+        if (next <= 5 && next >= 1) {
+          haptics.countdownTick(next);
+        }
+        return next;
       });
     }, 1000);
 
@@ -250,10 +266,15 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
         if (prev <= 1) {
           clearInterval(timer);
           if (settings.soundEnabled) soundFX.playTimerExpired();
+          haptics.timerExpired();
           completeRound(caughtPlayerId, caughtPlayerIds, votes, finalGuessInput.trim());
           return 0;
         }
-        return prev - 1;
+        const next = prev - 1;
+        if (next <= 5 && next >= 1) {
+          haptics.countdownTick(next);
+        }
+        return next;
       });
     }, 1000);
     return () => clearInterval(timer);
@@ -271,10 +292,15 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
         if (prev <= 1) {
           clearInterval(timer);
           if (settings.soundEnabled) soundFX.playTimerExpired();
+          haptics.timerExpired();
           handleSelectTriviaOption(-1);
           return 0;
         }
-        return prev - 1;
+        const next = prev - 1;
+        if (next <= 5 && next >= 1) {
+          haptics.countdownTick(next);
+        }
+        return next;
       });
     }, 1000);
     return () => clearInterval(timer);
@@ -287,6 +313,9 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
     if (!currentPlayer) return;
 
     const isCorrect = optionIdx === triviaQuestion.correctIndex;
+    if (optionIdx >= 0) {
+      haptics.voteLock();
+    }
     if (settings.soundEnabled) {
       if (isCorrect) soundFX.playTriviaCorrect();
       else soundFX.playTriviaWrong();
@@ -344,8 +373,11 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
   };
 
   const startHoldingCard = () => {
-    if (!isHoldingCard && settings.soundEnabled) {
-      soundFX.playCardReveal();
+    if (!isHoldingCard) {
+      if (settings.soundEnabled) {
+        soundFX.playCardReveal();
+      }
+      haptics.cardPeek();
     }
     setIsHoldingCard(true);
     setHasPeekedCard(true);
@@ -390,6 +422,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
     const uniqueSuspects = Array.from(new Set(suspectIds)).filter(Boolean);
     if (uniqueSuspects.length === 0) return;
     soundFX.stopVotingTick();
+    haptics.voteLock();
     const squadVotes = buildSquadVotesForSuspects(uniqueSuspects);
     setVotes(squadVotes);
 
@@ -469,6 +502,11 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
     guessSubmitted: string | null
   ) => {
     soundFX.stopVotingTick();
+    const nextVoteHistory: SeriesVoteSnapshot[] = [
+      ...seriesVoteHistory,
+      { roundNumber, votes: finalVotes },
+    ];
+    setSeriesVoteHistory(nextVoteHistory);
     const result = evaluateRoundResult({
       roundNumber,
       gameMode: settings.gameMode,
@@ -483,6 +521,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
       endedEarlyToVote,
       settings,
       specialRolesMap,
+      voteHistory: nextVoteHistory,
     });
 
     const updatedPlayers = players.map((p) => {
@@ -1252,6 +1291,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                haptics.voteLock();
                 completeRound(caughtPlayerId, caughtPlayerIds, votes, finalGuessInput.trim());
               }}
               className="mt-4 space-y-3"

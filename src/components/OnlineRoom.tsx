@@ -1,6 +1,7 @@
 import Wordmark from './Wordmark';
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Ban, Check, Copy, Crown, Drum, Eye, Flag, Flame, Globe, Laugh, Link2, Lock, MessageSquare, Mic, MicOff, Pause, PhoneOff, Play, RotateCcw, Send, Settings, Share2, Skull, Trophy, UserPlus, UserX, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Ban, Check, Copy, Crown, Drum, Eye, Flag, Flame, Globe, Laugh, Link2, Lock, MessageSquare, Mic, MicOff, Pause, PhoneOff, Play, QrCode, RotateCcw, Send, Settings, Share2, Skull, Trophy, UserPlus, UserX, Volume2, VolumeX, X } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import {
   CategoryId,
   CategoryMeta,
@@ -13,6 +14,7 @@ import {
   RoundResult,
 } from '../types/game';
 import { getVotePickLimit } from '../engine/gameEngine';
+import { haptics } from '../utils/haptics';
 import { soundFX } from '../utils/sound';
 import { CountdownRing } from './CountdownRing';
 import { GameSettingsPanel } from './GameSettingsPanel';
@@ -50,6 +52,7 @@ export interface OnlineRoomSnapshot {
   activeTrivia?: ActiveTriviaSnapshot | null;
   chatMessages?: ChatMessage[];
   voiceParticipants?: Array<{ playerId: string; muted: boolean }>;
+  kickedPlayerIds?: string[];
 }
 
 interface OnlineRoomProps {
@@ -57,6 +60,7 @@ interface OnlineRoomProps {
   myPlayerId: string;
   myCard: PlayerCardSecret | null;
   connectionState: 'connected' | 'reconnecting';
+  serverClockOffsetMs?: number;
   chatMessages: ChatMessage[];
   reactions: EmojiReactionEvent[];
   incomingRtcSignal: { fromPlayerId: string; signal: Record<string, unknown>; seq: number } | null;
@@ -86,6 +90,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
   myPlayerId,
   myCard,
   connectionState,
+  serverClockOffsetMs = 0,
   chatMessages,
   reactions,
   incomingRtcSignal,
@@ -105,6 +110,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
 
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [qrModalOpen, setQrModalOpen] = useState(false);
   const [isHoldingCard, setIsHoldingCard] = useState(false);
   const [hasPeekedCard, setHasPeekedCard] = useState(false);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
@@ -134,6 +140,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
 
   const warnedRef = useRef(false);
   const lastPhaseSoundRef = useRef<string>('');
+  const lastCountdownHapticRef = useRef<{ phaseKey: string; sec: number } | null>(null);
 
   useEffect(() => {
     setIsHoldingCard(false);
@@ -142,6 +149,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
     setSelectedVoteTargets([]);
     setMyTriviaChoice(null);
     warnedRef.current = false;
+    lastCountdownHapticRef.current = null;
   }, [room.roundNumber, room.phase, room.revoteCandidates]);
 
   // Phase transition sound cues
@@ -180,20 +188,53 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
     };
   }, []);
 
-  // Countdown sync
+  const lastSyncTickRef = useRef<number>(0);
+
+  // Countdown sync using server clock offset + authoritative server timer expiry trigger
   useEffect(() => {
     const computeRemaining = () => {
       if (room.pausedRemainingMs !== null) {
         return Math.ceil(room.pausedRemainingMs / 1000);
       }
       if (!room.phaseEndsAt) return 0;
-      return Math.max(0, Math.ceil((room.phaseEndsAt - Date.now()) / 1000));
+      const serverNow = Date.now() + serverClockOffsetMs;
+      return Math.max(0, Math.ceil((room.phaseEndsAt - serverNow) / 1000));
     };
 
     setRemainingSeconds(computeRemaining());
     const interval = setInterval(() => {
       const rem = computeRemaining();
       setRemainingSeconds(rem);
+      const isTimedPhase =
+        room.phase === 'CLUE_ROUND' ||
+        room.phase === 'DISCUSSION' ||
+        room.phase === 'VOTING' ||
+        room.phase === 'FINAL_GUESS' ||
+        room.phase === 'TRIVIA_QUESTION';
+
+      if (isTimedPhase && room.phaseEndsAt && room.pausedRemainingMs === null) {
+        const phaseKey = `${room.roundNumber}-${room.phase}-${room.phaseEndsAt}`;
+        if (rem >= 1 && rem <= 5) {
+          if (
+            !lastCountdownHapticRef.current ||
+            lastCountdownHapticRef.current.phaseKey !== phaseKey ||
+            lastCountdownHapticRef.current.sec !== rem
+          ) {
+            lastCountdownHapticRef.current = { phaseKey, sec: rem };
+            haptics.countdownTick(rem);
+          }
+        } else if (rem === 0) {
+          if (
+            !lastCountdownHapticRef.current ||
+            lastCountdownHapticRef.current.phaseKey !== phaseKey ||
+            lastCountdownHapticRef.current.sec !== 0
+          ) {
+            lastCountdownHapticRef.current = { phaseKey, sec: 0 };
+            haptics.timerExpired();
+          }
+        }
+      }
+
       if (
         rem <= 10 &&
         rem > 0 &&
@@ -204,10 +245,22 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
         warnedRef.current = true;
         soundFX.playTimerWarning();
       }
+      if (
+        rem === 0 &&
+        room.phaseEndsAt &&
+        room.pausedRemainingMs === null &&
+        isTimedPhase
+      ) {
+        const now = Date.now();
+        if (now - lastSyncTickRef.current >= 1500) {
+          lastSyncTickRef.current = now;
+          onSendAction({ type: 'room:sync_timer' });
+        }
+      }
     }, 500);
 
     return () => clearInterval(interval);
-  }, [room.phaseEndsAt, room.pausedRemainingMs, localSound]);
+  }, [room.phaseEndsAt, room.pausedRemainingMs, room.phase, room.roundNumber, serverClockOffsetMs, localSound, onSendAction]);
 
   // Auto-scroll chat
   useEffect(() => {
@@ -448,7 +501,10 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
       : room.settings.roundTimerSeconds;
 
   const holdStart = () => {
-    if (!isHoldingCard && localSound) soundFX.playCardReveal();
+    if (!isHoldingCard) {
+      if (localSound) soundFX.playCardReveal();
+      haptics.cardPeek();
+    }
     setIsHoldingCard(true);
     setHasPeekedCard(true);
   };
@@ -522,6 +578,15 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
             </button>
 
             <button
+              onClick={() => setQrModalOpen(true)}
+              className="min-h-[38px] px-3 rounded-lg bg-[#141312] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] hover:border-[#E26D27] flex items-center gap-1.5 cursor-pointer"
+              aria-label="Show QR code to join room"
+            >
+              <QrCode className="w-4 h-4 text-[#E26D27]" />
+              <span className="hidden sm:inline">QR Join</span>
+            </button>
+
+            <button
               onClick={onOpenSettings}
               className="min-h-[38px] px-3 rounded-lg bg-[#141312] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] hover:border-[#E26D27] flex items-center gap-1.5 cursor-pointer"
               aria-label="Audio settings"
@@ -588,37 +653,59 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                       )}
                     </div>
 
-                    <div className="mt-2 flex items-center justify-between gap-3">
-                      <span className="text-4xl font-semibold font-mono-nums text-[#F4EBDD]">
-                        {room.roomCode}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={copyRoomCode}
-                          className="min-h-[42px] px-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] flex items-center gap-1.5 hover:border-[#E26D27] cursor-pointer"
-                        >
-                          {copiedCode ? (
-                            <Check className="w-3.5 h-3.5 text-[#E26D27]" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                          <span>{copiedCode ? 'Copied' : 'Code'}</span>
-                        </button>
-                        <button
-                          onClick={copyInviteLink}
-                          className="min-h-[42px] px-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] flex items-center gap-1.5 hover:border-[#E26D27] cursor-pointer"
-                        >
-                          <Link2 className="w-3.5 h-3.5 text-[#E26D27]" />
-                          <span>{copiedLink ? 'Link Copied' : 'Invite Link'}</span>
-                        </button>
-                        <button
-                          onClick={shareRoom}
-                          className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl bg-[#F4EBDD] text-[#0A0A09] hover:bg-white cursor-pointer"
-                          aria-label="Share invite"
-                        >
-                          <Share2 className="w-4 h-4" />
-                        </button>
+                    <div className="mt-3 flex items-center justify-between gap-4">
+                      <div className="min-w-0 flex-1 space-y-3">
+                        <span className="block text-4xl font-semibold font-mono-nums text-[#F4EBDD]">
+                          {room.roomCode}
+                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            onClick={copyRoomCode}
+                            className="min-h-[40px] px-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] flex items-center gap-1.5 hover:border-[#E26D27] cursor-pointer"
+                          >
+                            {copiedCode ? (
+                              <Check className="w-3.5 h-3.5 text-[#E26D27]" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                            <span>{copiedCode ? 'Copied' : 'Code'}</span>
+                          </button>
+                          <button
+                            onClick={copyInviteLink}
+                            className="min-h-[40px] px-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] flex items-center gap-1.5 hover:border-[#E26D27] cursor-pointer"
+                          >
+                            <Link2 className="w-3.5 h-3.5 text-[#E26D27]" />
+                            <span>{copiedLink ? 'Link Copied' : 'Invite Link'}</span>
+                          </button>
+                          <button
+                            onClick={shareRoom}
+                            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-[#F4EBDD] text-[#0A0A09] hover:bg-white cursor-pointer"
+                            aria-label="Share invite"
+                          >
+                            <Share2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setQrModalOpen(true)}
+                        className="shrink-0 flex flex-col items-center gap-1.5 group cursor-pointer"
+                        aria-label="Enlarge room QR code"
+                      >
+                        <div className="p-2 rounded-xl bg-white shadow-md group-hover:scale-[1.03] transition-transform">
+                          <QRCodeSVG
+                            value={inviteUrl}
+                            size={82}
+                            level="M"
+                            bgColor="#FFFFFF"
+                            fgColor="#0A0A09"
+                          />
+                        </div>
+                        <span className="text-[11px] font-semibold text-[#B6ABA0] group-hover:text-[#E26D27]">
+                          Tap to enlarge
+                        </span>
+                      </button>
                     </div>
                   </div>
 
@@ -884,6 +971,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                             myTriviaChoice !== null
                           }
                           onClick={() => {
+                            haptics.voteLock();
                             setMyTriviaChoice(idx);
                             onSendAction({
                               type: 'room:submit_trivia_answer',
@@ -1257,6 +1345,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                             onClick={() => {
                               if (votePickLimit === 1) {
                                 if (localSound) soundFX.playVoteCast();
+                                haptics.voteLock();
                                 onSendAction({
                                   type: 'room:cast_vote',
                                   targetIds: [candidate.id],
@@ -1304,6 +1393,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                         disabled={selectedVoteTargets.length < votePickLimit}
                         onClick={() => {
                           if (localSound) soundFX.playVoteCast();
+                          haptics.voteLock();
                           onSendAction({
                             type: 'room:cast_vote',
                             targetIds: selectedVoteTargets,
@@ -1348,6 +1438,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                     <form
                       onSubmit={(e) => {
                         e.preventDefault();
+                        haptics.voteLock();
                         onSendAction({
                           type: 'room:submit_final_guess',
                           guess: finalGuess.trim(),
@@ -1520,6 +1611,83 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
           </aside>
         </div>
       </main>
+
+      {/* Enlarged QR Code Room Join Modal */}
+      {qrModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setQrModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl bg-[#141312] border border-[#2B2825] text-[#F4EBDD] shadow-2xl p-6 text-center space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-left">
+                <div className="w-9 h-9 rounded-xl bg-[#E26D27]/15 text-[#E26D27] flex items-center justify-center shrink-0">
+                  <QrCode className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-semibold font-display">
+                    Scan to Join Room
+                  </h2>
+                  <p className="text-xs text-[#B6ABA0]">
+                    Point a friend&apos;s camera here
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setQrModalOpen(false)}
+                className="min-h-[38px] min-w-[38px] rounded-xl bg-[#0A0A09] border border-[#2B2825] flex items-center justify-center text-[#B6ABA0] hover:text-[#F4EBDD] cursor-pointer"
+                aria-label="Close QR code"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="inline-block p-4 rounded-2xl bg-white shadow-xl">
+              <QRCodeSVG
+                value={inviteUrl}
+                size={220}
+                level="M"
+                bgColor="#FFFFFF"
+                fgColor="#0A0A09"
+              />
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-[#0A0A09] border border-[#2B2825]">
+              <p className="text-xs text-[#B6ABA0]">Room Code</p>
+              <p className="mt-0.5 text-3xl font-semibold font-mono-nums tracking-wider text-[#E26D27]">
+                {room.roomCode}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={copyInviteLink}
+                className="min-h-[44px] px-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] flex items-center justify-center gap-1.5 hover:border-[#E26D27] cursor-pointer"
+              >
+                {copiedLink ? (
+                  <Check className="w-3.5 h-3.5 text-[#E26D27]" />
+                ) : (
+                  <Link2 className="w-3.5 h-3.5 text-[#E26D27]" />
+                )}
+                <span>{copiedLink ? 'Link Copied' : 'Copy Link'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={shareRoom}
+                className="min-h-[44px] px-3 rounded-xl bg-[#E26D27] text-[#0A0A09] text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-[#F07E38] cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Share</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

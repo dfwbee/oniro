@@ -25,7 +25,8 @@ import {
   PlayEntryMode,
   PublicRoomSummary,
 } from '../types/game';
-import { apiUrl } from '../utils/api';
+import { isSupabaseConfigured } from '../lib/supabase';
+import { fetchPublicRoomsFromSupabase } from '../services/onlineBackend';
 import { loadPlayerHandle, savePlayerHandle } from '../utils/storage';
 import { GameSettingsPanel } from './GameSettingsPanel';
 
@@ -110,12 +111,9 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
 
   const fetchPublicRooms = () => {
     setLoadingPublic(true);
-    fetch(apiUrl('/api/rooms/public'))
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && Array.isArray(data.rooms)) {
-          setPublicRooms(data.rooms);
-        }
+    fetchPublicRoomsFromSupabase()
+      .then((rooms) => {
+        setPublicRooms(rooms);
       })
       .catch(() => {})
       .finally(() => setLoadingPublic(false));
@@ -493,6 +491,19 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                   className="w-full px-4 py-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-base text-[#F4EBDD] placeholder:text-[#787166] focus:outline-none focus:border-[#E26D27]"
                 />
               </div>
+
+              {!isSupabaseConfigured && (
+                <div className="mt-4 p-4 rounded-xl bg-[#0A0A09] border border-[#E26D27]/60 text-xs text-[#B6ABA0] space-y-1">
+                  <p className="font-semibold text-[#E26D27]">
+                    Supabase Online Backend Not Configured Yet
+                  </p>
+                  <p>
+                    Add <code className="text-[#F4EBDD]">VITE_SUPABASE_URL</code> and{' '}
+                    <code className="text-[#F4EBDD]">VITE_SUPABASE_ANON_KEY</code> in Vercel/env and deploy the{' '}
+                    <code className="text-[#F4EBDD]">supabase/</code> schema &amp; Edge Functions to enable online rooms. Pass the Phone works offline anytime.
+                  </p>
+                </div>
+              )}
 
               {onlineAction !== 'public' ? (
                 <form onSubmit={handleOnlineSubmit} className="mt-5 space-y-5">
