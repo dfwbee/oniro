@@ -33,7 +33,7 @@ jobs:
 
       - name: Setup Supabase CLI
         if: steps.check_secrets.outputs.ready == 'true'
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@v3
         with:
           version: latest
 
@@ -44,5 +44,5 @@ jobs:
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
         run: |
           PROJECT_REF=$(echo "$SUPABASE_PROJECT_ID" | sed -E 's|^https?://||; s|.*dashboard/project/||; s|\.supabase\.co.*||; s|[/?].*||' | tr -d '[:space:]')
-          supabase functions deploy game-action --remote="$PROJECT_REF" --no-verify-jwt --yes
-          supabase functions deploy admin-api --remote="$PROJECT_REF" --no-verify-jwt --yes
+          supabase functions deploy game-action --remote="$PROJECT_REF" --no-verify-jwt --yes --use-api
+          supabase functions deploy admin-api --remote="$PROJECT_REF" --no-verify-jwt --yes --use-api
