@@ -2,6 +2,7 @@ import Wordmark from './Wordmark';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  BookOpen,
   Check,
   Clock,
   Copy,
@@ -21,8 +22,8 @@ import {
   QrCode,
   RotateCcw,
   Send,
-  Settings,
   Share2,
+  Sliders,
   Sparkles,
   Trophy,
   UserCheck,
@@ -44,7 +45,8 @@ import {
   PlayerCardSecret,
   RoundResult,
 } from '../types/game';
-import { getVotePickLimit } from '../engine/gameEngine';
+import { CATEGORIES } from '../data/wordBank';
+import { getVotePickLimit, resolveImposterCount } from '../engine/gameEngine';
 import { haptics } from '../utils/haptics';
 import { soundFX } from '../utils/sound';
 import { CountdownRing } from './CountdownRing';
@@ -156,6 +158,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
   const [copiedLink, setCopiedLink] = useState(false);
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [qrModalTab, setQrModalTab] = useState<'room' | 'fan'>('room');
+  const [rulesModalOpen, setRulesModalOpen] = useState(false);
   const [isHoldingCard, setIsHoldingCard] = useState(false);
   const [hasPeekedCard, setHasPeekedCard] = useState(false);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
@@ -981,10 +984,10 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
             <button
               onClick={onOpenSettings}
               className="min-h-[38px] px-2.5 sm:px-3 rounded-lg bg-[#141312] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] hover:border-[#E26D27] flex items-center gap-1.5 cursor-pointer"
-              aria-label="Audio settings"
+              aria-label="Audio & haptics settings"
             >
-              <Settings className="w-4 h-4 text-[#E26D27]" />
-              <span className="hidden sm:inline">Settings</span>
+              <Sliders className="w-4 h-4 text-[#E26D27]" />
+              <span className="hidden sm:inline">Audio</span>
             </button>
 
             <button
@@ -1007,8 +1010,67 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 space-y-5">
-        {/* Always-Visible Live Voice & Spectator Access Bar (Mobile + Desktop) */}
+        {/* Top Control Stack: Spectator Request, Room Settings & Rules, and Voice Room */}
         <div className="space-y-3">
+          {/* Spectator Access Control Banner (First thing Spectators see — crystal clear Send Request button) */}
+          {isSpectator && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#1D1510] border-2 border-[#E26D27] flex flex-wrap items-center justify-between gap-3 shadow-lg">
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-semibold text-[#E26D27] flex items-center gap-1.5">
+                  <Eye className="w-4 h-4 shrink-0" />
+                  <span>
+                    You joined as a Spectator
+                    {myPlayer?.supportingPlayerName
+                      ? ` · Cheering for ${myPlayer.supportingPlayerName}`
+                      : ''}
+                  </span>
+                </p>
+                <p className="text-xs text-[#F4EBDD]/85 mt-1">
+                  {myPlayer?.queuedAsPlayer
+                    ? 'Host accepted you! You will join as an active player starting next round.'
+                    : myPlayer?.seatRequested
+                    ? 'Request sent! Waiting for the Host to accept you into the game.'
+                    : 'Watch live, listen to voice chat & chat below. Want to join as a player?'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                {isHost ? (
+                  <button
+                    type="button"
+                    onClick={() => onSendAction({ type: 'room:toggle_spectator' })}
+                    className="w-full sm:w-auto min-h-[44px] px-5 rounded-xl bg-[#E26D27] text-[#0A0A09] hover:bg-[#F07E38] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                  >
+                    <UserCheck className="w-4 h-4" />
+                    <span>Switch to Player</span>
+                  </button>
+                ) : myPlayer?.queuedAsPlayer ? (
+                  <span className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-[#E26D27]/20 border border-[#E26D27] text-xs font-semibold text-[#E26D27] flex items-center gap-1.5">
+                    <UserCheck className="w-4 h-4" />
+                    <span>Accepted for Next Round</span>
+                  </span>
+                ) : myPlayer?.seatRequested ? (
+                  <button
+                    type="button"
+                    onClick={() => onSendAction({ type: 'room:cancel_seat_request' })}
+                    className="w-full sm:w-auto min-h-[42px] px-4 rounded-xl bg-[#0A0A09] border border-[#2B2825] hover:border-[#FF7A66] text-xs font-semibold text-[#F4EBDD] cursor-pointer"
+                  >
+                    Cancel Request
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onSendAction({ type: 'room:request_seat' })}
+                    className="w-full sm:w-auto min-h-[44px] px-5 rounded-xl bg-[#E26D27] text-[#0A0A09] hover:bg-[#F07E38] text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    <span>Send Request to Play</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Compact Top Bar for Room Settings & Rules + Voice Room */}
           <div className="p-3.5 sm:p-4 rounded-2xl bg-[#141312] border border-[#2B2825] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div
@@ -1065,6 +1127,15 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setRulesModalOpen(true)}
+                className="min-h-[38px] px-3.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] hover:border-[#E26D27] text-xs font-semibold text-[#F4EBDD] flex items-center gap-1.5 cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-[#E26D27]" />
+                <span>Room Settings & Rules</span>
+              </button>
+
               {voiceActive ? (
                 <>
                   {!voiceListenOnly && !isSpectator && (
@@ -1173,55 +1244,6 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
             </div>
           )}
 
-          {/* Spectator Access Control Banner (Visible to Spectators across all phases) */}
-          {isSpectator && (
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-[#141312] border border-[#E26D27]/50 flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#E26D27] flex items-center gap-1.5">
-                  <Eye className="w-3.5 h-3.5" />
-                  <span>
-                    Spectator View
-                    {myPlayer?.supportingPlayerName
-                      ? ` · Cheering for ${myPlayer.supportingPlayerName}`
-                      : ''}
-                  </span>
-                </p>
-                <p className="text-xs text-[#B6ABA0] mt-0.5">
-                  {myPlayer?.queuedAsPlayer
-                    ? 'Host accepted you! You will join as an active player starting next round.'
-                    : myPlayer?.seatRequested
-                    ? 'Seat request sent — waiting for the Host to accept you.'
-                    : 'Watch live, hear voice chat & send live chat. Player cards stay hidden.'}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                {myPlayer?.queuedAsPlayer ? (
-                  <span className="px-3 py-1.5 rounded-xl bg-[#E26D27]/15 border border-[#E26D27] text-xs font-semibold text-[#E26D27] flex items-center gap-1.5">
-                    <UserCheck className="w-3.5 h-3.5" />
-                    <span>Accepted for Next Round</span>
-                  </span>
-                ) : myPlayer?.seatRequested ? (
-                  <button
-                    type="button"
-                    onClick={() => onSendAction({ type: 'room:cancel_seat_request' })}
-                    className="min-h-[38px] px-4 rounded-xl bg-[#0A0A09] border border-[#2B2825] hover:border-[#FF7A66] text-xs font-semibold text-[#F4EBDD] cursor-pointer"
-                  >
-                    Cancel Request
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onSendAction({ type: 'room:request_seat' })}
-                    className="min-h-[38px] px-4 rounded-xl bg-[#F4EBDD] text-[#0A0A09] hover:bg-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <UserPlus className="w-3.5 h-3.5" />
-                    <span>Request to Play</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
           {/* Host Access Control Approval Banner (Visible to Host across all phases) */}
           {isHost && seatRequests.length > 0 && (
             <div className="p-4 rounded-2xl bg-[#1D1510] border border-[#E26D27] space-y-2.5">
@@ -1283,8 +1305,8 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
             {/* LOBBY PHASE */}
             {room.phase === 'LOBBY' && (
               <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-                  <div className="md:col-span-6 p-6 rounded-2xl bg-[#141312] border border-[#2B2825]">
+                <div className={`grid grid-cols-1 ${!isSpectator ? 'md:grid-cols-12' : ''} gap-5`}>
+                  <div className={`${!isSpectator ? 'md:col-span-6' : ''} p-6 rounded-2xl bg-[#141312] border border-[#2B2825]`}>
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-xs font-semibold text-[#E26D27] flex items-center gap-1.5">
                         {room.visibility === 'public' ? (
@@ -1374,22 +1396,18 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                     </div>
                   </div>
 
-                  {/* Seat Control & Personal Fan QR Card */}
-                  <div className="md:col-span-6 p-6 rounded-2xl bg-[#141312] border border-[#2B2825] flex flex-col justify-between gap-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-semibold font-display">
-                          Your Seat
-                        </p>
-                        <p className="text-xs text-[#B6ABA0]">
-                          {isSpectator
-                            ? myPlayer?.seatRequested
-                              ? 'Spectator · Seat request pending Host approval'
-                              : 'Spectator (Live chat, voice & reactions — no cards)'
-                            : 'Active Player'}
-                        </p>
-                      </div>
-                      {!isSpectator ? (
+                  {/* Seat Control & Personal Fan QR Card (Active Players / Host only — Spectators use the top Send Request banner) */}
+                  {!isSpectator && (
+                    <div className="md:col-span-6 p-6 rounded-2xl bg-[#141312] border border-[#2B2825] flex flex-col justify-between gap-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-semibold font-display">
+                            Your Seat
+                          </p>
+                          <p className="text-xs text-[#B6ABA0]">
+                            Active Player
+                          </p>
+                        </div>
                         <button
                           onClick={() =>
                             onSendAction({ type: 'room:toggle_spectator' })
@@ -1399,52 +1417,17 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                           <Eye className="w-3.5 h-3.5 text-[#E26D27]" />
                           <span>Watch as Spectator</span>
                         </button>
-                      ) : isHost ? (
-                        <button
-                          onClick={() =>
-                            onSendAction({ type: 'room:toggle_spectator' })
-                          }
-                          className="min-h-[40px] px-4 rounded-xl bg-[#E26D27] text-[#0A0A09] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <UserCheck className="w-3.5 h-3.5" />
-                          <span>Switch to Player</span>
-                        </button>
-                      ) : myPlayer?.seatRequested ? (
-                        <button
-                          onClick={() =>
-                            onSendAction({ type: 'room:cancel_seat_request' })
-                          }
-                          className="min-h-[40px] px-4 rounded-xl bg-[#0A0A09] border border-[#2B2825] hover:border-[#FF7A66] text-xs font-semibold cursor-pointer"
-                        >
-                          Cancel Request
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() =>
-                            onSendAction({ type: 'room:request_seat' })
-                          }
-                          className="min-h-[40px] px-4 rounded-xl bg-[#E26D27] text-[#0A0A09] hover:bg-[#F07E38] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <UserPlus className="w-3.5 h-3.5" />
-                          <span>Request to Play</span>
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="pt-3 border-t border-[#2B2825] flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#F4EBDD]">
-                          {isSpectator
-                            ? 'Fan & Spectator Access'
-                            : `Personal Fan QR (${fanCounts.get(myPlayerId) || 0} fans)`}
-                        </p>
-                        <p className="text-[11px] text-[#B6ABA0]">
-                          {isSpectator
-                            ? 'Friends joining the room start as spectators like you.'
-                            : 'Invite fans to cheer you live (they never see cards).'}
-                        </p>
                       </div>
-                      {!isSpectator && (
+
+                      <div className="pt-3 border-t border-[#2B2825] flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-[#F4EBDD]">
+                            Personal Fan QR ({fanCounts.get(myPlayerId) || 0} fans)
+                          </p>
+                          <p className="text-[11px] text-[#B6ABA0]">
+                            Invite fans to cheer you live (they never see cards).
+                          </p>
+                        </div>
                         <button
                           type="button"
                           onClick={() => {
@@ -1456,9 +1439,9 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                           <QrCode className="w-3.5 h-3.5" />
                           <span>My Fan QR</span>
                         </button>
-                      )}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 {/* Players & Spectators List */}
@@ -1581,37 +1564,45 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                   </div>
                 </div>
 
-                {/* Host Settings */}
-                <div className="p-5 sm:p-6 rounded-2xl bg-[#141312] border border-[#2B2825]">
-                  <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-semibold font-display">
-                      Room Settings & Rules
-                    </h2>
-                    {!isHost && (
-                      <span className="text-xs text-[#B6ABA0]">
-                        Host controls settings
-                      </span>
-                    )}
-                  </div>
+                {/* Compact Lobby Action Bar (No giant inline settings wall) */}
+                <div className="p-5 sm:p-6 rounded-2xl bg-[#141312] border border-[#2B2825] space-y-4">
+                  {isHost ? (
+                    <>
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold font-display text-[#F4EBDD]">
+                            Ready to Start?
+                          </p>
+                          <p className="text-xs text-[#B6ABA0] mt-0.5">
+                            {room.settings.gameMode === 'classic'
+                              ? 'Classic Oniro'
+                              : room.settings.gameMode === 'double_wahala'
+                              ? 'Double Wahala'
+                              : room.settings.gameMode === 'who_be_that'
+                              ? 'Who Be That?'
+                              : room.settings.gameMode === 'family_wahala'
+                              ? 'Family Wahala'
+                              : 'Na Who Sabi?'}{' '}
+                            ·{' '}
+                            {room.settings.roundTimerSeconds > 0
+                              ? `${Math.round(room.settings.roundTimerSeconds / 60)}m timer`
+                              : 'No timer'}{' '}
+                            ·{' '}
+                            {room.settings.totalRounds === 0
+                              ? 'Endless'
+                              : `${room.settings.totalRounds} rounds`}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setRulesModalOpen(true)}
+                          className="min-h-[38px] px-3.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] hover:border-[#E26D27] text-xs font-semibold text-[#F4EBDD] flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <BookOpen className="w-3.5 h-3.5 text-[#E26D27]" />
+                          <span>Edit Settings & Rules</span>
+                        </button>
+                      </div>
 
-                  <GameSettingsPanel
-                    settings={room.settings}
-                    playerCount={activePlayers.length}
-                    disabled={!isHost}
-                    customCategories={customCategories}
-                    favoriteCategories={favoriteCategories}
-                    onToggleFavoriteCategory={onToggleFavoriteCategory}
-                    onOpenWordBank={isHost ? onOpenWordBank : undefined}
-                    onChange={(next) =>
-                      onSendAction({
-                        type: 'room:update_settings',
-                        settings: next,
-                      })
-                    }
-                  />
-
-                  <div className="mt-8 pt-6 border-t border-[#2B2825]">
-                    {isHost ? (
                       <button
                         disabled={
                           room.settings.gameMode === 'na_who_sabi'
@@ -1627,12 +1618,14 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                           ? `Need ${3 - activePlayers.length} more active player(s) to start`
                           : `Start Game (${activePlayers.length} Players)`}
                       </button>
-                    ) : (
-                      <div className="p-4 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-center text-sm text-[#B6ABA0]">
+                    </>
+                  ) : (
+                    <div className="text-center py-1">
+                      <p className="text-sm text-[#B6ABA0]">
                         Waiting for the host to start the round...
-                      </div>
-                    )}
-                  </div>
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -2475,6 +2468,173 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
               >
                 <Share2 className="w-3.5 h-3.5" />
                 <span>Share</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Room Settings & Rules Modal (Editable by Host, View-Only for Players & Spectators) */}
+      {rulesModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setRulesModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#141312] border border-[#2B2825] text-[#F4EBDD] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sticky top-0 z-10 px-6 py-4 bg-[#141312]/95 backdrop-blur-sm border-b border-[#2B2825] flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[#E26D27]/15 text-[#E26D27] flex items-center justify-center shrink-0">
+                  <BookOpen className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-lg font-semibold font-display truncate">
+                    Room Settings & Rules
+                  </h2>
+                  <p className="text-xs text-[#B6ABA0] truncate">
+                    {isHost
+                      ? 'Configure mode, timers, categories & special roles'
+                      : 'Only Host can edit Room Settings & Rules'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRulesModalOpen(false)}
+                className="min-h-[38px] min-w-[38px] rounded-xl bg-[#0A0A09] border border-[#2B2825] flex items-center justify-center text-[#B6ABA0] hover:text-[#F4EBDD] cursor-pointer"
+                aria-label="Close room settings and rules"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-5">
+              {isHost ? (
+                <>
+                  <GameSettingsPanel
+                    settings={room.settings}
+                    playerCount={activePlayers.length}
+                    disabled={room.phase !== 'LOBBY'}
+                    customCategories={customCategories}
+                    favoriteCategories={favoriteCategories}
+                    onToggleFavoriteCategory={onToggleFavoriteCategory}
+                    onOpenWordBank={onOpenWordBank}
+                    onChange={(next) =>
+                      onSendAction({
+                        type: 'room:update_settings',
+                        settings: next,
+                      })
+                    }
+                  />
+                  {room.phase !== 'LOBBY' && (
+                    <p className="text-xs text-[#B6ABA0] text-center">
+                      Settings are locked while a round is in progress. Return to Lobby to make changes.
+                    </p>
+                  )}
+                </>
+              ) : (
+                <>
+                  <div className="p-3.5 rounded-xl bg-[#1D1510] border border-[#E26D27]/60 flex items-center gap-2.5 text-xs text-[#F4EBDD]">
+                    <Lock className="w-4 h-4 text-[#E26D27] shrink-0" />
+                    <span>
+                      <strong>View Only:</strong> Only the Host can see & edit full room settings. Here are the active rules for this match.
+                    </span>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-[#0A0A09] border border-[#2B2825] space-y-2.5">
+                    <p className="text-xs font-semibold text-[#E26D27]">
+                      How This Mode Works
+                    </p>
+                    <p className="text-sm font-semibold font-display text-[#F4EBDD]">
+                      {room.settings.gameMode === 'classic'
+                        ? 'Classic Oniro'
+                        : room.settings.gameMode === 'double_wahala'
+                        ? 'Double Wahala'
+                        : room.settings.gameMode === 'who_be_that'
+                        ? 'Who Be That?'
+                        : room.settings.gameMode === 'family_wahala'
+                        ? 'Family Wahala'
+                        : 'Na Who Sabi? Trivia'}
+                    </p>
+                    <p className="text-xs text-[#B6ABA0] leading-relaxed">
+                      {room.settings.gameMode === 'na_who_sabi'
+                        ? 'Players answer timed Nigerian pop culture & trivia questions head-to-head. Fastest accurate answers top the board.'
+                        : room.settings.gameMode === 'who_be_that'
+                        ? 'Everyone gets a word, but one player gets a closely related odd word. Talk clues and sniff out who has the odd word!'
+                        : room.settings.gameMode === 'double_wahala'
+                        ? 'Multiple Oniros hide among the squad while everyone else shares the same secret word. Discuss clues and catch every liar.'
+                        : 'Players share a secret word while the Oniro bluff with only a subtle hint. Talk over voice chat and vote out the Oniro!'}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="p-3.5 rounded-xl bg-[#0A0A09] border border-[#2B2825]">
+                      <p className="text-[#B6ABA0]">Rounds</p>
+                      <p className="font-semibold text-[#F4EBDD] mt-0.5">
+                        {room.settings.totalRounds === 0
+                          ? 'Endless'
+                          : `${room.settings.totalRounds} Rounds`}
+                      </p>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-[#0A0A09] border border-[#2B2825]">
+                      <p className="text-[#B6ABA0]">Discussion Timer</p>
+                      <p className="font-semibold text-[#F4EBDD] mt-0.5">
+                        {room.settings.roundTimerSeconds > 0
+                          ? `${Math.round(room.settings.roundTimerSeconds / 60)} Minutes`
+                          : 'No Timer'}
+                      </p>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-[#0A0A09] border border-[#2B2825]">
+                      <p className="text-[#B6ABA0]">Voting Timer</p>
+                      <p className="font-semibold text-[#F4EBDD] mt-0.5">
+                        {room.settings.votingTimerSeconds > 0
+                          ? `${room.settings.votingTimerSeconds}s`
+                          : 'No Timer'}
+                      </p>
+                    </div>
+                    <div className="p-3.5 rounded-xl bg-[#0A0A09] border border-[#2B2825]">
+                      <p className="text-[#B6ABA0]">Oniros</p>
+                      <p className="font-semibold text-[#F4EBDD] mt-0.5">
+                        {resolveImposterCount(Math.max(3, activePlayers.length), room.settings)} ·{' '}
+                        {room.settings.imposterGetsHint ? 'With Hint' : 'Blind (No Hint)'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-[#0A0A09] border border-[#2B2825] space-y-2">
+                    <p className="text-xs font-semibold text-[#B6ABA0]">
+                      Word Categories
+                    </p>
+                    <p className="text-xs text-[#F4EBDD]">
+                      {room.settings.randomCategoryEachRound
+                        ? 'Random category picked each round'
+                        : room.settings.selectedCategories
+                            .map(
+                              (id) =>
+                                [...customCategories, ...CATEGORIES].find(
+                                  (c) => c.id === id
+                                )?.name || id
+                            )
+                            .join(', ')}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-[#0A0A09] border border-[#2B2825] space-y-1.5 text-xs text-[#B6ABA0]">
+                    <p className="font-semibold text-[#E26D27]">Spectator Rules</p>
+                    <p>• Spectators can watch progress, listen to live voice chat, and send chat or emoji reactions.</p>
+                    <p>• Secret player cards are always hidden from spectators.</p>
+                    <p>• Tap &ldquo;Send Request to Play&rdquo; anytime if you want the Host to add you as a player.</p>
+                  </div>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setRulesModalOpen(false)}
+                className="w-full min-h-[46px] rounded-xl bg-[#F4EBDD] text-[#0A0A09] font-semibold text-sm hover:bg-white cursor-pointer"
+              >
+                Done
               </button>
             </div>
           </div>

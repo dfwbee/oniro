@@ -1,12 +1,13 @@
 /**
  * ONIRO Party Soundtrack Engine
- * Defaults to Fela Kuti — "Water No Get Enemy" (Instrumental only: 0:00 -> 4:25 loop),
- * with graceful Web Audio Afrobeat synth fallback and custom track upload support.
+ * Background Afrobeat instrumental loop with Web Audio synth fallback
+ * and custom track upload support.
  */
 
-export const FELA_INSTRUMENTAL_SRC =
+export const DEFAULT_INSTRUMENTAL_SRC =
   '/assets/aistudio/Fela_Kuti_-_Water_no_get_enemy_01d14eef.m4a';
-export const FELA_LOOP_END_SECONDS = 265; // Strictly stop & loop at 4:25 before vocals begin
+export const DEFAULT_LOOP_END_SECONDS = 265; // Loop instrumental section cleanly at 4:25
+const DEFAULT_TRACK_LABEL = 'Background Soundtrack';
 
 type Listener = () => void;
 
@@ -18,7 +19,6 @@ class AfrobeatMusicEngine {
   private isPlayingState = false;
   private volume = 0.55;
   private muted = false;
-  private userPaused = false;
   private pausedByBackground = false;
   private awaitingGesture = false;
   private gestureListenersBound = false;
@@ -31,7 +31,7 @@ class AfrobeatMusicEngine {
   private customObjectUrl: string | null = null;
   private useSynthFallback = false;
 
-  private trackName = 'Fela Kuti — Water No Get Enemy';
+  private trackName = DEFAULT_TRACK_LABEL;
   private isCustomTrack = false;
   private currentTime = 0;
 
@@ -50,10 +50,8 @@ class AfrobeatMusicEngine {
       if (savedMuted === 'true') {
         this.muted = true;
       }
-      const savedPaused = localStorage.getItem('oniro_music_paused');
-      if (savedPaused === 'true') {
-        this.userPaused = true;
-      }
+      // Clean up legacy pause flag so mute alone controls music silencing
+      localStorage.removeItem('oniro_music_paused');
     } catch {
       // ignore storage errors
     }
@@ -61,7 +59,6 @@ class AfrobeatMusicEngine {
   }
 
   // Stop the music when the player leaves the app, and bring it back when they return.
-  // This is separate from the user's own pause, which stays paused.
   private bindVisibility() {
     if (typeof document === 'undefined' || typeof window === 'undefined') return;
     document.addEventListener('visibilitychange', () => {
@@ -75,22 +72,14 @@ class AfrobeatMusicEngine {
   private suspendForBackground() {
     if (!this.isPlayingState) return;
     this.pausedByBackground = true;
-    this.isPlayingState = false;
-    this.stopLoopWatcher();
-    if (this.synthTimerId !== null) {
-      window.clearTimeout(this.synthTimerId);
-      this.synthTimerId = null;
-    }
-    if (this.audioEl) {
-      this.audioEl.pause();
-    }
+    this.stopPlaybackInternal();
     this.emit();
   }
 
   private resumeFromBackground() {
     if (!this.pausedByBackground) return;
     this.pausedByBackground = false;
-    if (this.userPaused) return;
+    if (this.muted || this.volume === 0) return;
     this.play();
   }
 
@@ -112,7 +101,7 @@ class AfrobeatMusicEngine {
       trackName: this.trackName,
       isCustomTrack: this.isCustomTrack,
       currentTime: this.currentTime,
-      loopEndSeconds: this.isCustomTrack ? 0 : FELA_LOOP_END_SECONDS,
+      loopEndSeconds: this.isCustomTrack ? 0 : DEFAULT_LOOP_END_SECONDS,
     };
   }
 
@@ -121,7 +110,7 @@ class AfrobeatMusicEngine {
     this.gestureListenersBound = true;
 
     const unlock = () => {
-      if (this.userPaused) {
+      if (this.muted || this.volume === 0) {
         this.unbindGestureUnlock(unlock);
         return;
       }
@@ -154,7 +143,7 @@ class AfrobeatMusicEngine {
   }
 
   autoStart() {
-    if (typeof window === 'undefined' || this.userPaused) return;
+    if (typeof window === 'undefined' || this.muted || this.volume === 0) return;
     this.ensureAudioElement();
     this.play();
   }
@@ -162,13 +151,15 @@ class AfrobeatMusicEngine {
   private ensureAudioElement(): HTMLAudioElement | null {
     if (typeof window === 'undefined') return null;
     if (!this.audioEl) {
-      const audio = new Audio(FELA_INSTRUMENTAL_SRC);
+      const audio = new Audio(DEFAULT_INSTRUMENTAL_SRC);
       audio.preload = 'auto';
-      audio.autoplay = !this.userPaused;
+      audio.autoplay = !this.muted && this.volume > 0;
+      audio.muted = this.muted;
       audio.volume = this.muted ? 0 : this.volume;
 
       audio.addEventListener('timeupdate', () => {
-        if (!this.isCustomTrack && audio.currentTime >= FELA_LOOP_END_SECONDS) {
+        if (this.muted) return;
+        if (!this.isCustomTrack && audio.currentTime >= DEFAULT_LOOP_END_SECONDS) {
           audio.currentTime = 0;
           if (this.isPlayingState && audio.paused) {
             audio.play().catch(() => {});
@@ -179,6 +170,14 @@ class AfrobeatMusicEngine {
       });
 
       audio.addEventListener('playing', () => {
+        if (this.muted || this.volume === 0) {
+          audio.muted = true;
+          audio.volume = 0;
+          audio.pause();
+          this.isPlayingState = false;
+          this.emit();
+          return;
+        }
         this.isPlayingState = true;
         this.awaitingGesture = false;
         this.unbindGestureUnlock();
@@ -188,22 +187,22 @@ class AfrobeatMusicEngine {
 
       audio.addEventListener('ended', () => {
         audio.currentTime = 0;
-        if (this.isPlayingState) {
+        if (this.isPlayingState && !this.muted && this.volume > 0) {
           audio.play().catch(() => {});
         }
       });
 
       audio.addEventListener('error', () => {
-  if (!this.isCustomTrack) {
-    this.useSynthFallback = false;
-    this.isPlayingState = false;
-    this.awaitingGesture = false;
-    this.trackName = 'Fela Kuti — Water No Get Enemy';
-    this.stopLoopWatcher();
-    this.emit();
-    console.error('Fela audio failed to load.');
-  }
-});
+        if (!this.isCustomTrack) {
+          this.useSynthFallback = false;
+          this.isPlayingState = false;
+          this.awaitingGesture = false;
+          this.trackName = DEFAULT_TRACK_LABEL;
+          this.stopLoopWatcher();
+          this.emit();
+          console.error('Background audio failed to load.');
+        }
+      });
 
       this.audioEl = audio;
     }
@@ -213,8 +212,8 @@ class AfrobeatMusicEngine {
   private startLoopWatcher() {
     this.stopLoopWatcher();
     this.loopWatcherId = window.setInterval(() => {
-      if (!this.audioEl || !this.isPlayingState) return;
-      if (!this.isCustomTrack && this.audioEl.currentTime >= FELA_LOOP_END_SECONDS - 0.15) {
+      if (!this.audioEl || !this.isPlayingState || this.muted) return;
+      if (!this.isCustomTrack && this.audioEl.currentTime >= DEFAULT_LOOP_END_SECONDS - 0.15) {
         this.audioEl.currentTime = 0;
         if (this.audioEl.paused) {
           this.audioEl.play().catch(() => {});
@@ -229,6 +228,33 @@ class AfrobeatMusicEngine {
     if (this.loopWatcherId !== null) {
       window.clearInterval(this.loopWatcherId);
       this.loopWatcherId = null;
+    }
+  }
+
+  private stopPlaybackInternal() {
+    this.awaitingGesture = false;
+    this.unbindGestureUnlock();
+    this.isPlayingState = false;
+    this.stopLoopWatcher();
+    if (this.synthTimerId !== null) {
+      window.clearTimeout(this.synthTimerId);
+      this.synthTimerId = null;
+    }
+    if (this.audioEl) {
+      this.audioEl.pause();
+    }
+  }
+
+  private applyGainAndElementMute() {
+    const effective = this.muted ? 0 : this.volume;
+    if (this.masterGain && this.ctx) {
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.cancelScheduledValues(now);
+      this.masterGain.gain.setValueAtTime(effective, now);
+    }
+    if (this.audioEl) {
+      this.audioEl.muted = this.muted || effective === 0;
+      this.audioEl.volume = effective;
     }
   }
 
@@ -264,7 +290,7 @@ class AfrobeatMusicEngine {
       this.noiseBuffer = buf;
     }
 
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx.state === 'suspended' && !this.muted) {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
@@ -278,23 +304,21 @@ class AfrobeatMusicEngine {
     } else if (clamped === 0) {
       this.muted = true;
     }
-    const effective = this.muted ? 0 : this.volume;
-    if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(effective, this.ctx.currentTime, 0.04);
-    }
-    if (this.audioEl) {
-      this.audioEl.volume = effective;
-    }
+    this.applyGainAndElementMute();
     try {
       localStorage.setItem('oniro_music_volume', String(clamped));
       localStorage.setItem('oniro_music_muted', String(this.muted));
     } catch {
       // ignore
     }
-    if (clamped > 0 && !this.isPlayingState && !this.userPaused) {
+    if (this.muted || clamped === 0) {
+      this.stopPlaybackInternal();
+      this.emit();
+    } else if (!this.isPlayingState) {
       this.play();
+    } else {
+      this.emit();
     }
-    this.emit();
   }
 
   setMuted(muted: boolean) {
@@ -307,40 +331,50 @@ class AfrobeatMusicEngine {
         // ignore
       }
     }
-    const effective = this.muted ? 0 : this.volume;
-    if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(effective, this.ctx.currentTime, 0.04);
-    }
-    if (this.audioEl) {
-      this.audioEl.volume = effective;
-    }
     try {
       localStorage.setItem('oniro_music_muted', String(muted));
     } catch {
       // ignore
     }
-    this.emit();
+    this.applyGainAndElementMute();
+
+    if (muted) {
+      this.pausedByBackground = false;
+      this.stopPlaybackInternal();
+      this.emit();
+    } else {
+      this.play();
+    }
   }
 
   play() {
-    this.userPaused = false;
-    try {
-      localStorage.setItem('oniro_music_paused', 'false');
-    } catch {
-      // ignore
+    if (this.muted || this.volume === 0) {
+      this.applyGainAndElementMute();
+      this.stopPlaybackInternal();
+      this.emit();
+      return;
     }
 
     if (!this.useSynthFallback) {
       const audio = this.ensureAudioElement();
       if (audio) {
-        if (!this.isCustomTrack && audio.currentTime >= FELA_LOOP_END_SECONDS) {
+        if (!this.isCustomTrack && audio.currentTime >= DEFAULT_LOOP_END_SECONDS) {
           audio.currentTime = 0;
         }
-        audio.volume = this.muted ? 0 : this.volume;
+        audio.muted = false;
+        audio.volume = this.volume;
         const playPromise = audio.play();
         if (playPromise !== undefined) {
           playPromise
             .then(() => {
+              if (this.muted || this.volume === 0) {
+                audio.muted = true;
+                audio.volume = 0;
+                audio.pause();
+                this.isPlayingState = false;
+                this.emit();
+                return;
+              }
               this.isPlayingState = true;
               this.awaitingGesture = false;
               this.unbindGestureUnlock();
@@ -348,6 +382,7 @@ class AfrobeatMusicEngine {
               this.emit();
             })
             .catch(() => {
+              if (this.muted || this.volume === 0) return;
               // Browser autoplay policy blocked playback before interaction — unlock on first gesture
               this.isPlayingState = false;
               this.awaitingGesture = true;
@@ -371,6 +406,7 @@ class AfrobeatMusicEngine {
   }
 
   private startSynthScheduler() {
+    if (this.muted || this.volume === 0) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
     if (this.synthTimerId !== null) {
@@ -382,36 +418,12 @@ class AfrobeatMusicEngine {
   }
 
   pause() {
-    this.userPaused = true;
-    this.awaitingGesture = false;
-    this.unbindGestureUnlock();
-    try {
-      localStorage.setItem('oniro_music_paused', 'true');
-    } catch {
-      // ignore
-    }
-    if (!this.isPlayingState) {
-      this.emit();
-      return;
-    }
-    this.isPlayingState = false;
-    this.stopLoopWatcher();
-    if (this.synthTimerId !== null) {
-      window.clearTimeout(this.synthTimerId);
-      this.synthTimerId = null;
-    }
-    if (this.audioEl) {
-      this.audioEl.pause();
-    }
+    this.stopPlaybackInternal();
     this.emit();
   }
 
   toggle() {
-    if (this.isPlayingState) {
-      this.pause();
-    } else {
-      this.play();
-    }
+    this.setMuted(!this.muted);
   }
 
   restartInstrumentalLoop() {
@@ -423,7 +435,7 @@ class AfrobeatMusicEngine {
   }
 
   loadCustomTrack(file: File) {
-    this.pause();
+    this.stopPlaybackInternal();
 
     if (this.customObjectUrl) {
       URL.revokeObjectURL(this.customObjectUrl);
@@ -436,18 +448,23 @@ class AfrobeatMusicEngine {
       audio.src = url;
       audio.loop = true;
       audio.currentTime = 0;
-      audio.volume = this.volume;
+      audio.muted = this.muted;
+      audio.volume = this.muted ? 0 : this.volume;
     }
     this.useSynthFallback = false;
     this.isCustomTrack = true;
     this.currentTime = 0;
     this.trackName = file.name.replace(/\.[^/.]+$/, '');
-    this.play();
+    if (!this.muted && this.volume > 0) {
+      this.play();
+    } else {
+      this.emit();
+    }
   }
 
   useBuiltInTrack() {
     const wasPlaying = this.isPlayingState;
-    this.pause();
+    this.stopPlaybackInternal();
     if (this.customObjectUrl) {
       URL.revokeObjectURL(this.customObjectUrl);
       this.customObjectUrl = null;
@@ -455,14 +472,16 @@ class AfrobeatMusicEngine {
     this.useSynthFallback = false;
     this.isCustomTrack = false;
     this.currentTime = 0;
-    this.trackName = 'Fela Kuti — Water No Get Enemy';
+    this.trackName = DEFAULT_TRACK_LABEL;
     const audio = this.ensureAudioElement();
     if (audio) {
-      audio.src = FELA_INSTRUMENTAL_SRC;
+      audio.src = DEFAULT_INSTRUMENTAL_SRC;
       audio.loop = false;
       audio.currentTime = 0;
+      audio.muted = this.muted;
+      audio.volume = this.muted ? 0 : this.volume;
     }
-    if (wasPlaying) {
+    if (wasPlaying && !this.muted && this.volume > 0) {
       this.play();
     } else {
       this.emit();

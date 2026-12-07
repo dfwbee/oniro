@@ -2,8 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Minus,
   Music,
-  Pause,
-  Play,
   Plus,
   RotateCcw,
   Sliders,
@@ -123,41 +121,38 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
                   <Music className="w-3.5 h-3.5" />
                   <span>Music Volume</span>
                 </p>
-                <p className="text-sm font-semibold font-display truncate mt-1">
-                  {musicState.trackName}
-                </p>
+                {musicState.isCustomTrack ? (
+                  <p className="text-sm font-semibold font-display truncate mt-1">
+                    {musicState.trackName}
+                  </p>
+                ) : (
+                  <p className="text-xs text-[#B6ABA0] mt-1">
+                    Background party soundtrack
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
-                  onClick={() => afrobeatMusic.toggle()}
-                  className="min-h-[36px] px-3 rounded-xl bg-[#E26D27] text-[#0A0A09] font-semibold text-xs flex items-center gap-1.5 hover:bg-[#F07E38] cursor-pointer"
-                >
-                  {musicState.isPlaying ? (
-                    <>
-                      <Pause className="w-3.5 h-3.5 fill-current" />
-                      <span>Pause</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>Play</span>
-                    </>
-                  )}
-                </button>
-                <button
-                  onClick={() => afrobeatMusic.setMuted(!musicState.muted)}
-                  className={`min-h-[36px] min-w-[36px] rounded-xl border flex items-center justify-center cursor-pointer transition-colors ${
+                  type="button"
+                  onClick={() => afrobeatMusic.setMuted(!(musicState.muted || musicPct === 0))}
+                  className={`min-h-[36px] px-3 rounded-xl border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
                     musicState.muted || musicPct === 0
-                      ? 'bg-[#141312] border-[#E26D27] text-[#E26D27]'
+                      ? 'bg-[#E26D27] border-[#E26D27] text-[#0A0A09]'
                       : 'bg-[#141312] border-[#2B2825] text-[#F4EBDD] hover:border-[#E26D27]'
                   }`}
-                  aria-label={musicState.muted ? 'Unmute music' : 'Mute music'}
+                  aria-label={musicState.muted || musicPct === 0 ? 'Unmute music' : 'Mute music'}
                 >
                   {musicState.muted || musicPct === 0 ? (
-                    <VolumeX className="w-4 h-4" />
+                    <>
+                      <VolumeX className="w-3.5 h-3.5" />
+                      <span>Muted</span>
+                    </>
                   ) : (
-                    <Volume2 className="w-4 h-4" />
+                    <>
+                      <Volume2 className="w-3.5 h-3.5" />
+                      <span>Mute</span>
+                    </>
                   )}
                 </button>
               </div>
