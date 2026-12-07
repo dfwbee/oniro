@@ -32,6 +32,7 @@ import { GameSettingsPanel } from './GameSettingsPanel';
 
 interface GameEntryAndSetupProps {
   initialEntryMode: PlayEntryMode;
+  initialFanTargetId?: string;
   players: Player[];
   settings: GameSettings;
   customCategories: CategoryMeta[];
@@ -54,7 +55,7 @@ interface GameEntryAndSetupProps {
     roomCode: string,
     displayName: string,
     avatarId: string,
-    options?: { asSpectator?: boolean }
+    options?: { asSpectator?: boolean; supportingPlayerId?: string }
   ) => void;
   onQuickMatch: (displayName: string) => void;
   onlineError: string | null;
@@ -64,6 +65,7 @@ interface GameEntryAndSetupProps {
 
 export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
   initialEntryMode,
+  initialFanTargetId,
   players,
   settings,
   customCategories,
@@ -102,7 +104,6 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
     const code = new URLSearchParams(window.location.search).get('room');
     return code ? code.trim().toUpperCase() : '';
   });
-  const [joinAsSpectator, setJoinAsSpectator] = useState(false);
 
   // Public matchmaking directory & Friends
   const [publicRooms, setPublicRooms] = useState<PublicRoomSummary[]>([]);
@@ -182,7 +183,8 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
       });
     } else if (onlineAction === 'join') {
       onJoinOnlineRoom(joinCode.trim().toUpperCase(), cleanName, 'default', {
-        asSpectator: joinAsSpectator,
+        asSpectator: true,
+        supportingPlayerId: initialFanTargetId,
       });
     }
   };
@@ -588,15 +590,20 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                         />
                       </div>
 
-                      <label className="flex items-center gap-3 text-xs text-[#B6ABA0] cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={joinAsSpectator}
-                          onChange={(e) => setJoinAsSpectator(e.target.checked)}
-                          className="w-4 h-4 accent-[#E26D27]"
-                        />
-                        <span>Join as Spectator (watch without receiving a card)</span>
-                      </label>
+                      <div className="p-3.5 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs text-[#B6ABA0] space-y-1">
+                        <p className="font-semibold text-[#F4EBDD] flex items-center gap-1.5">
+                          <Eye className="w-3.5 h-3.5 text-[#E26D27]" />
+                          <span>Spectator Access Control</span>
+                        </p>
+                        <p>
+                          Everyone enters as a Spectator first so you can watch live, chat, and hear voice chat without seeing any secret cards. Send a seat request inside the room if you want the Host to accept you as a player.
+                        </p>
+                        {initialFanTargetId && (
+                          <p className="text-[#E26D27] font-semibold pt-1">
+                            Joined via a player&apos;s personal Fan Invite — you&apos;ll appear as their live fan without access to any player cards.
+                          </p>
+                        )}
+                      </div>
                     </div>
                   )}
 
@@ -619,9 +626,7 @@ export const GameEntryAndSetup: React.FC<GameEntryAndSetupProps> = ({
                       ? 'Connecting...'
                       : onlineAction === 'create'
                       ? `Create ${roomVisibility === 'public' ? 'Public' : 'Private'} Room`
-                      : joinAsSpectator
-                      ? 'Join as Spectator'
-                      : 'Join Room'}
+                      : 'Join Room as Spectator'}
                   </button>
                 </form>
               ) : (

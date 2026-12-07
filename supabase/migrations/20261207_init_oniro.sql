@@ -119,6 +119,11 @@ create policy "Public read leaderboard"
   to anon, authenticated
   using (true);
 
+-- Explicit table & schema privileges (required when default ACLs do not auto-grant on public)
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.words, public.rooms, public.room_messages, public.leaderboard_entries to anon, authenticated;
+grant all on public.words, public.rooms, public.room_secrets, public.player_cards, public.room_messages, public.leaderboard_entries, public.admin_sessions to service_role;
+
 -- Enable Supabase Realtime for rooms and room_messages
 do $$
 begin

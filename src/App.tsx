@@ -107,6 +107,10 @@ export default function App() {
     const params = new URLSearchParams(window.location.search);
     return params.get('room') ? 'online' : 'pass_the_phone';
   });
+  const [initialFanTargetId] = useState<string | undefined>(() => {
+    const fan = new URLSearchParams(window.location.search).get('fan');
+    return fan ? fan.trim() : undefined;
+  });
   const [players, setPlayers] = useState<Player[]>(INITIAL_PLAYERS);
 
   // Custom Categories, Custom Words, Favourite Categories & Friends
@@ -166,11 +170,13 @@ export default function App() {
   const [serverClockOffsetMs, setServerClockOffsetMs] = useState<number>(0);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [reactions, setReactions] = useState<EmojiReactionEvent[]>([]);
-  const [incomingRtcSignal, setIncomingRtcSignal] = useState<{
-    fromPlayerId: string;
-    signal: Record<string, unknown>;
-    seq: number;
-  } | null>(null);
+  const [rtcSignals, setRtcSignals] = useState<
+    Array<{
+      fromPlayerId: string;
+      signal: Record<string, unknown>;
+      seq: number;
+    }>
+  >([]);
   const rtcSeqRef = useRef(0);
   const recordedOnlineRoundRef = useRef<number>(0);
 
@@ -252,9 +258,13 @@ export default function App() {
       return;
     }
 
-    if (
+    const me = onlineRoom.players.find((p) => p.id === myOnlineId);
+    if (me?.isSpectator) {
+      setMyOnlineCard(null);
+    } else if (
       onlineRoom.roundNumber > 0 &&
-      (onlineRoom.phase === 'DISCUSSION' ||
+      (onlineRoom.phase === 'CARD_DISTRIBUTION' ||
+        onlineRoom.phase === 'DISCUSSION' ||
         onlineRoom.phase === 'CLUE_ROUND' ||
         onlineRoom.phase === 'VOTING' ||
         onlineRoom.phase === 'FINAL_GUESS') &&
@@ -314,6 +324,7 @@ export default function App() {
     setMyOnlineId(playerId);
     setOnlineRoom(room);
     setMyOnlineCard(myCard);
+    setRtcSignals([]);
     recordedOnlineRoundRef.current = 0;
 
     sessionStorage.setItem(
@@ -342,11 +353,8 @@ export default function App() {
       },
       onRtcSignal: (fromPlayerId, signal) => {
         rtcSeqRef.current += 1;
-        setIncomingRtcSignal({
-          fromPlayerId,
-          signal,
-          seq: rtcSeqRef.current,
-        });
+        const seq = rtcSeqRef.current;
+        setRtcSignals((prev) => [...prev.slice(-100), { fromPlayerId, signal, seq }]);
       },
       onStatusChange: (st) => {
         setConnectionState(st);
@@ -401,7 +409,7 @@ export default function App() {
     roomCode: string,
     displayName: string,
     avatarId: string,
-    options?: { asSpectator?: boolean }
+    options?: { asSpectator?: boolean; supportingPlayerId?: string }
   ) => {
     const cleanCode = roomCode.trim().toUpperCase();
     if (!cleanCode) {
@@ -425,6 +433,7 @@ export default function App() {
         displayName,
         avatarId,
         asSpectator: options?.asSpectator,
+        supportingPlayerId: options?.supportingPlayerId,
         playerId: savedSession.playerId,
         playerToken: savedSession.playerToken,
       });
@@ -564,6 +573,7 @@ export default function App() {
     setMyOnlineCard(null);
     setChatMessages([]);
     setReactions([]);
+    setRtcSignals([]);
     setView('setup');
   };
 
@@ -675,6 +685,7 @@ export default function App() {
       {view === 'setup' && (
         <GameEntryAndSetup
           initialEntryMode={setupEntryMode}
+          initialFanTargetId={initialFanTargetId}
           players={players}
           settings={settings}
           customCategories={customCategories}
@@ -736,7 +747,10 @@ export default function App() {
           serverClockOffsetMs={serverClockOffsetMs}
           chatMessages={chatMessages}
           reactions={reactions}
-          incomingRtcSignal={incomingRtcSignal}
+          rtcSignals={rtcSignals}
+          onConsumeRtcSignals={(upToSeq) =>
+            setRtcSignals((prev) => prev.filter((item) => item.seq > upToSeq))
+          }
           customCategories={customCategories}
           favoriteCategories={favoriteCategories}
           onToggleFavoriteCategory={handleToggleFavoriteCategory}

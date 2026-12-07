@@ -92,6 +92,10 @@ export interface Player {
   isHost?: boolean;
   isConnected?: boolean;
   isSpectator?: boolean;
+  seatRequested?: boolean;
+  queuedAsPlayer?: boolean;
+  supportingPlayerId?: string;
+  supportingPlayerName?: string;
   score: number;
   gamesPlayed: number;
   wins: number;

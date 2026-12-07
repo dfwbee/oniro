@@ -31,6 +31,7 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
   const [musicState, setMusicState] = useState(() => afrobeatMusic.getState());
   const [sfxState, setSfxState] = useState(() => soundFX.getState());
   const [hapticsEnabled, setHapticsEnabled] = useState(() => haptics.isEnabled());
+  const [buzzedFeedback, setBuzzedFeedback] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -307,34 +308,37 @@ export const AudioSettingsModal: React.FC<AudioSettingsModalProps> = ({
             <div className="min-w-0">
               <p className="text-xs font-semibold text-[#E26D27] flex items-center gap-1.5">
                 <Smartphone className="w-3.5 h-3.5" />
-                <span>Mobile Haptics</span>
+                <span>Haptics & Buzz Cues</span>
               </p>
               <p className="text-xs text-[#B6ABA0] mt-1">
                 {haptics.isSupported()
-                  ? 'Subtle vibrations on card peek, vote lock & final 5s countdown'
-                  : 'Phone vibration cues (active on supported mobile browsers)'}
+                  ? 'Phone vibration + tactile buzz on card peek, vote lock & final 5s'
+                  : 'Tactile buzz sound active (this browser restricts hardware vibration)'}
               </p>
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              {haptics.isSupported() && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!hapticsEnabled) haptics.setEnabled(true);
-                    haptics.voteLock();
-                  }}
-                  className="min-h-[36px] px-3 rounded-xl bg-[#141312] border border-[#2B2825] text-xs font-semibold text-[#F4EBDD] hover:border-[#E26D27] cursor-pointer"
-                >
-                  Buzz
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  haptics.testBuzz();
+                  setBuzzedFeedback(true);
+                  setTimeout(() => setBuzzedFeedback(false), 600);
+                }}
+                className={`min-h-[36px] px-3 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+                  buzzedFeedback
+                    ? 'bg-[#E26D27] border-[#E26D27] text-[#0A0A09]'
+                    : 'bg-[#141312] border-[#2B2825] text-[#F4EBDD] hover:border-[#E26D27]'
+                }`}
+              >
+                {buzzedFeedback ? 'Buzzed!' : 'Buzz'}
+              </button>
               <button
                 type="button"
                 onClick={() => {
                   const next = !hapticsEnabled;
                   haptics.setEnabled(next);
-                  if (next) haptics.cardPeek();
+                  if (next) haptics.testBuzz();
                 }}
                 className={`min-h-[36px] px-3.5 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
                   hapticsEnabled

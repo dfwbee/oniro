@@ -16,6 +16,7 @@ class SoundEngine {
   private muted: boolean = false;
   private volume: number = 0.8;
   private votingTickTimer: number | null = null;
+  private audioUnlocked: boolean = false;
   private listeners = new Set<SoundListener>();
 
   constructor() {
@@ -31,6 +32,44 @@ class SoundEngine {
       }
     } catch {
       // ignore storage errors
+    }
+
+    if (typeof window !== 'undefined') {
+      const unlockOnGesture = () => {
+        this.unlockAudio();
+      };
+      window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
+      window.addEventListener('touchstart', unlockOnGesture, { passive: true });
+      window.addEventListener('keydown', unlockOnGesture, { passive: true });
+    }
+  }
+
+  unlockAudio() {
+    if (typeof window === 'undefined') return;
+    try {
+      if (!this.ctx) {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext })
+            .webkitAudioContext;
+        if (AudioCtx) {
+          this.ctx = new AudioCtx();
+        }
+      }
+      if (!this.ctx) return;
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      if (!this.audioUnlocked) {
+        const buffer = this.ctx.createBuffer(1, 1, 22050);
+        const source = this.ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(this.ctx.destination);
+        source.start(0);
+        this.audioUnlocked = true;
+      }
+    } catch {
+      // ignore unlock errors
     }
   }
 
@@ -75,8 +114,10 @@ class SoundEngine {
     this.emit();
   }
 
-  private getContext(): AudioContext | null {
-    if (this.muted || this.volume <= 0 || typeof window === 'undefined') return null;
+  private getContext(force = false): AudioContext | null {
+    if ((!force && (this.muted || this.volume <= 0)) || typeof window === 'undefined') {
+      return null;
+    }
     if (!this.ctx) {
       const AudioCtx =
         window.AudioContext ||
@@ -146,32 +187,60 @@ class SoundEngine {
     type: OscillatorType = 'sine',
     gainVal = 0.08,
     delay = 0,
-    endFreq?: number
+    endFreq?: number,
+    force = false
   ) {
-    const ctx = this.getContext();
+    const ctx = this.getContext(force);
     if (!ctx) return;
-    const scaledGain = Math.max(0.0005, gainVal * this.volume);
-    try {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const startTime = ctx.currentTime + delay;
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, startTime);
-      if (endFreq !== undefined) {
-        osc.frequency.exponentialRampToValueAtTime(
-          Math.max(20, endFreq),
-          startTime + duration
-        );
+    const effectiveVol = force ? Math.max(0.55, this.volume) : this.volume;
+    const scaledGain = Math.max(0.0005, gainVal * effectiveVol);
+    const schedule = () => {
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const startTime = ctx.currentTime + delay;
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+        if (endFreq !== undefined) {
+          osc.frequency.exponentialRampToValueAtTime(
+            Math.max(20, endFreq),
+            startTime + duration
+          );
+        }
+        gain.gain.setValueAtTime(0.001, startTime);
+        gain.gain.exponentialRampToValueAtTime(scaledGain, startTime + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.03);
+      } catch {
+        // ignore audio errors
       }
-      gain.gain.setValueAtTime(0.001, startTime);
-      gain.gain.exponentialRampToValueAtTime(scaledGain, startTime + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(startTime);
-      osc.stop(startTime + duration + 0.03);
-    } catch {
-      // ignore audio errors
+    };
+    if (ctx.state === 'suspended') {
+      ctx.resume().then(schedule).catch(() => {});
+    } else {
+      schedule();
+    }
+  }
+
+  /** Tactile buzz sound for haptic cues (and iOS/desktop browsers without navigator.vibrate) */
+  playHapticBuzz(kind: 'peek' | 'lock' | 'tick' | 'expired' = 'lock', force = false) {
+    if (kind === 'peek') {
+      this.tone(110, 0.055, 'triangle', 0.12, 0, 75, force);
+      this.tone(145, 0.055, 'sine', 0.09, 0.065, 90, force);
+    } else if (kind === 'tick') {
+      this.tone(135, 0.04, 'triangle', 0.09, 0, 88, force);
+    } else if (kind === 'expired') {
+      this.tone(125, 0.09, 'sawtooth', 0.11, 0, 72, force);
+      this.tone(125, 0.09, 'sawtooth', 0.11, 0.12, 65, force);
+    } else {
+      // 'lock' - distinct double-pulse haptic buzz
+      this.tone(118, 0.06, 'sawtooth', 0.11, 0, 78, force);
+      this.tone(82, 0.06, 'sine', 0.14, 0, 58, force);
+      this.tone(132, 0.08, 'sawtooth', 0.12, 0.085, 76, force);
+      this.tone(90, 0.08, 'sine', 0.15, 0.085, 58, force);
     }
   }
 

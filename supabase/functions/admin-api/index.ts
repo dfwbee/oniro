@@ -14,6 +14,15 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
   });
 }
 
+function extractErrorMessage(err: unknown, fallback = 'Admin error'): string {
+  if (err instanceof Error && err.message) return err.message;
+  if (err && typeof err === 'object' && 'message' in err) {
+    const msg = String((err as { message?: unknown }).message || '').trim();
+    if (msg) return msg;
+  }
+  return fallback;
+}
+
 function randomHex(bytesLen: number): string {
   const bytes = new Uint8Array(bytesLen);
   crypto.getRandomValues(bytes);
@@ -227,7 +236,7 @@ Deno.serve(async (req) => {
   } catch (err) {
     console.error('admin-api error:', err);
     return jsonResponse(
-      { error: err instanceof Error ? err.message : 'Admin error' },
+      { error: extractErrorMessage(err, 'Admin error') },
       500
     );
   }

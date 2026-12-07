@@ -55,7 +55,8 @@ interface PublicRoomState {
     explanation: string | null;
     answeredPlayerIds: string[];
   } | null;
-  voiceParticipants: Array<{ playerId: string; muted: boolean }>;
+  voiceParticipants: Array<{ playerId: string; muted: boolean; listenOnly?: boolean }>;
+  cardPeekedPlayerIds?: string[];
   kickedPlayerIds?: string[];
 }
 
@@ -83,6 +84,16 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
     status,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
+}
+
+function extractErrorMessage(err: unknown, fallback = 'Server error'): string {
+  if (err instanceof Error && err.message) return err.message;
+  if (err && typeof err === 'object' && 'message' in err) {
+    const msg = String((err as { message?: unknown }).message || '').trim();
+    const code = 'code' in err ? String((err as { code?: unknown }).code || '').trim() : '';
+    if (msg) return code ? `${msg} (${code})` : msg;
+  }
+  return fallback;
 }
 
 function randomHex(bytesLen: number): string {
@@ -247,7 +258,7 @@ Deno.serve(async (req) => {
       publicState: PublicRoomState,
       secretState: RoomSecretState
     ) {
-      await Promise.all([
+      const [roomRes, secretRes] = await Promise.all([
         supabase
           .from('rooms')
           .update({
@@ -268,6 +279,8 @@ Deno.serve(async (req) => {
           })
           .eq('room_code', roomCode),
       ]);
+      if (roomRes.error) throw roomRes.error;
+      if (secretRes.error) throw secretRes.error;
     }
 
     async function fetchMyCard(
@@ -344,6 +357,7 @@ Deno.serve(async (req) => {
         lastResult: null,
         activeTrivia: null,
         voiceParticipants: [],
+        cardPeekedPlayerIds: [],
         kickedPlayerIds: [],
       };
 
@@ -513,7 +527,13 @@ Deno.serve(async (req) => {
         displayName = `${baseName} ${suffix++}`;
       }
 
-      const asSpectator = Boolean(body.asSpectator) || publicState.phase !== 'LOBBY';
+      const rawSupportingId =
+        typeof body.supportingPlayerId === 'string' ? body.supportingPlayerId.trim() : '';
+      const supportedPlayer = rawSupportingId
+        ? publicState.players.find((p) => p.id === rawSupportingId && !p.isSpectator) ||
+          publicState.players.find((p) => p.id === rawSupportingId)
+        : undefined;
+
       const playerId = crypto.randomUUID();
       const playerToken = randomHex(20);
       const newPlayer: Player = {
@@ -522,7 +542,15 @@ Deno.serve(async (req) => {
         avatarId: String(body.avatarId || 'default'),
         isHost: false,
         isConnected: true,
-        isSpectator: asSpectator,
+        isSpectator: true,
+        seatRequested: false,
+        queuedAsPlayer: false,
+        ...(supportedPlayer
+          ? {
+              supportingPlayerId: supportedPlayer.id,
+              supportingPlayerName: supportedPlayer.displayName,
+            }
+          : {}),
         score: 0,
         gamesPlayed: 0,
         wins: 0,
@@ -533,9 +561,9 @@ Deno.serve(async (req) => {
       await persistRoom(roomCode, publicState, secretState);
       await insertSystemMessage(
         roomCode,
-        asSpectator
-          ? `${displayName} joined as a spectator.`
-          : `${displayName} joined the table.`
+        supportedPlayer
+          ? `${displayName} joined as a spectator cheering for ${supportedPlayer.displayName}.`
+          : `${displayName} joined as a spectator.`
       );
 
       return jsonResponse({
@@ -826,6 +854,14 @@ Deno.serve(async (req) => {
     }
 
     async function startNewRound(): Promise<PlayerCardSecret | null> {
+      for (const p of publicState.players) {
+        if (p.queuedAsPlayer) {
+          p.isSpectator = false;
+          p.queuedAsPlayer = false;
+          p.seatRequested = false;
+        }
+      }
+
       const isNewSeries =
         publicState.settings.totalRounds > 0 &&
         publicState.roundNumber >= publicState.settings.totalRounds;
@@ -846,6 +882,7 @@ Deno.serve(async (req) => {
         secretState.triviaAnswers = {};
         secretState.triviaStartedAt = Date.now();
         publicState.phase = 'TRIVIA_QUESTION';
+        publicState.cardPeekedPlayerIds = [];
         publicState.pausedRemainingMs = null;
         publicState.phaseEndsAt =
           Date.now() + (publicState.settings.triviaTimerSeconds || 20) * 1000;
@@ -888,14 +925,12 @@ Deno.serve(async (req) => {
       publicState.endedEarlyToVote = false;
       publicState.lastResult = null;
       publicState.activeTrivia = null;
-      publicState.phase = 'DISCUSSION';
+      publicState.cardPeekedPlayerIds = [];
+      publicState.phase = 'CARD_DISTRIBUTION';
       publicState.pausedRemainingMs = null;
-      publicState.phaseEndsAt =
-        publicState.settings.roundTimerSeconds > 0
-          ? Date.now() + publicState.settings.roundTimerSeconds * 1000
-          : null;
+      publicState.phaseEndsAt = null;
 
-      // Write private per-player cards into protected player_cards table
+      // Write private per-player cards into protected player_cards table (strictly null for spectators)
       const cardRows = publicState.players.map((p) => ({
         room_code: roomCode,
         player_id: p.id,
@@ -924,7 +959,67 @@ Deno.serve(async (req) => {
       await persistRoom(roomCode, publicState, secretState);
     } else if (action === 'room:toggle_spectator' && publicState.phase === 'LOBBY') {
       if (senderPlayer) {
-        senderPlayer.isSpectator = !senderPlayer.isSpectator;
+        if (!senderPlayer.isSpectator) {
+          senderPlayer.isSpectator = true;
+          senderPlayer.seatRequested = false;
+          senderPlayer.queuedAsPlayer = false;
+          await persistRoom(roomCode, publicState, secretState);
+        } else if (isHost) {
+          senderPlayer.isSpectator = false;
+          senderPlayer.seatRequested = false;
+          senderPlayer.queuedAsPlayer = false;
+          await persistRoom(roomCode, publicState, secretState);
+        } else {
+          return jsonResponse(
+            { error: 'Send a player seat request to the Host to join the table.' },
+            403
+          );
+        }
+      }
+    } else if (action === 'room:request_seat') {
+      if (senderPlayer && senderPlayer.isSpectator && !senderPlayer.queuedAsPlayer) {
+        if (!senderPlayer.seatRequested) {
+          senderPlayer.seatRequested = true;
+          await persistRoom(roomCode, publicState, secretState);
+          await insertSystemMessage(
+            roomCode,
+            `${senderPlayer.displayName} requested a seat to play.`
+          );
+        }
+      }
+    } else if (action === 'room:cancel_seat_request') {
+      if (senderPlayer && senderPlayer.seatRequested) {
+        senderPlayer.seatRequested = false;
+        await persistRoom(roomCode, publicState, secretState);
+      }
+    } else if (action === 'room:approve_seat' && isHost) {
+      const targetId = String(body.targetPlayerId || '');
+      const target = publicState.players.find((p) => p.id === targetId);
+      if (target) {
+        target.seatRequested = false;
+        if (publicState.phase === 'LOBBY' || publicState.phase === 'RESULTS') {
+          target.isSpectator = false;
+          target.queuedAsPlayer = false;
+          await persistRoom(roomCode, publicState, secretState);
+          await insertSystemMessage(
+            roomCode,
+            `${target.displayName} was accepted by the Host to play!`
+          );
+        } else {
+          target.queuedAsPlayer = true;
+          await persistRoom(roomCode, publicState, secretState);
+          await insertSystemMessage(
+            roomCode,
+            `${target.displayName} was accepted by the Host and joins as a player next round!`
+          );
+        }
+      }
+    } else if (action === 'room:decline_seat' && isHost) {
+      const targetId = String(body.targetPlayerId || '');
+      const target = publicState.players.find((p) => p.id === targetId);
+      if (target) {
+        target.seatRequested = false;
+        target.queuedAsPlayer = false;
         await persistRoom(roomCode, publicState, secretState);
       }
     } else if (action === 'room:transfer_host' && isHost) {
@@ -955,7 +1050,10 @@ Deno.serve(async (req) => {
       }
     } else if ((action === 'room:start_game' || action === 'room:play_again') && isHost) {
       const minNeeded = publicState.settings.gameMode === 'na_who_sabi' ? 1 : 3;
-      if (activePlayers.length < minNeeded) {
+      const upcomingActiveCount = publicState.players.filter(
+        (p) => !p.isSpectator || p.queuedAsPlayer
+      ).length;
+      if (upcomingActiveCount < minNeeded) {
         return jsonResponse(
           { error: `You need at least ${minNeeded} active player(s) to start.` },
           400
@@ -984,6 +1082,41 @@ Deno.serve(async (req) => {
         }
       }
     } else if (
+      action === 'room:confirm_card_peek' &&
+      publicState.phase === 'CARD_DISTRIBUTION'
+    ) {
+      if (senderPlayer && !senderPlayer.isSpectator) {
+        const nextPeeked = Array.from(
+          new Set([...(publicState.cardPeekedPlayerIds || []), playerId])
+        );
+        publicState.cardPeekedPlayerIds = nextPeeked;
+        const connectedActive = activePlayers.filter((p) => p.isConnected !== false);
+        const allConnectedPeeked =
+          connectedActive.length > 0 &&
+          connectedActive.every((p) => nextPeeked.includes(p.id));
+        if (allConnectedPeeked) {
+          publicState.phase = 'DISCUSSION';
+          publicState.pausedRemainingMs = null;
+          publicState.phaseEndsAt =
+            publicState.settings.roundTimerSeconds > 0
+              ? Date.now() + publicState.settings.roundTimerSeconds * 1000
+              : null;
+        }
+        await persistRoom(roomCode, publicState, secretState);
+      }
+    } else if (
+      action === 'room:start_discussion_timer' &&
+      isHost &&
+      publicState.phase === 'CARD_DISTRIBUTION'
+    ) {
+      publicState.phase = 'DISCUSSION';
+      publicState.pausedRemainingMs = null;
+      publicState.phaseEndsAt =
+        publicState.settings.roundTimerSeconds > 0
+          ? Date.now() + publicState.settings.roundTimerSeconds * 1000
+          : null;
+      await persistRoom(roomCode, publicState, secretState);
+    } else if (
       action === 'room:toggle_pause' &&
       isHost &&
       (publicState.phase === 'CLUE_ROUND' ||
@@ -1001,7 +1134,9 @@ Deno.serve(async (req) => {
     } else if (
       action === 'room:end_early_to_voting' &&
       isHost &&
-      (publicState.phase === 'CLUE_ROUND' || publicState.phase === 'DISCUSSION')
+      (publicState.phase === 'CARD_DISTRIBUTION' ||
+        publicState.phase === 'CLUE_ROUND' ||
+        publicState.phase === 'DISCUSSION')
     ) {
       publicState.phase = 'VOTING';
       secretState.votes = {};
@@ -1110,7 +1245,15 @@ Deno.serve(async (req) => {
         }
       }
     } else if (action === 'room:back_to_lobby' && isHost) {
+      for (const p of publicState.players) {
+        if (p.queuedAsPlayer) {
+          p.isSpectator = false;
+          p.queuedAsPlayer = false;
+          p.seatRequested = false;
+        }
+      }
       publicState.phase = 'LOBBY';
+      publicState.cardPeekedPlayerIds = [];
       publicState.phaseEndsAt = null;
       publicState.pausedRemainingMs = null;
       await persistRoom(roomCode, publicState, secretState);
@@ -1128,11 +1271,14 @@ Deno.serve(async (req) => {
         });
       }
     } else if (action === 'room:voice_join') {
+      const listenOnly = Boolean(senderPlayer?.isSpectator) || Boolean(body.listenOnly);
+      const muted = listenOnly ? true : Boolean(body.muted);
       const exists = publicState.voiceParticipants.find((v) => v.playerId === playerId);
       if (exists) {
-        exists.muted = Boolean(body.muted);
+        exists.muted = muted;
+        exists.listenOnly = listenOnly;
       } else {
-        publicState.voiceParticipants.push({ playerId, muted: Boolean(body.muted) });
+        publicState.voiceParticipants.push({ playerId, muted, listenOnly });
       }
       await persistRoom(roomCode, publicState, secretState);
     } else if (action === 'room:voice_leave') {
@@ -1143,7 +1289,12 @@ Deno.serve(async (req) => {
     } else if (action === 'room:voice_mute') {
       const entry = publicState.voiceParticipants.find((v) => v.playerId === playerId);
       if (entry) {
-        entry.muted = Boolean(body.muted);
+        if (entry.listenOnly || senderPlayer?.isSpectator) {
+          entry.muted = true;
+          entry.listenOnly = true;
+        } else {
+          entry.muted = Boolean(body.muted);
+        }
         await persistRoom(roomCode, publicState, secretState);
       }
     } else if (action === 'room:leave') {
@@ -1182,7 +1333,7 @@ Deno.serve(async (req) => {
   } catch (err) {
     console.error('game-action error:', err);
     return jsonResponse(
-      { error: err instanceof Error ? err.message : 'Server error' },
+      { error: extractErrorMessage(err, 'Server error') },
       500
     );
   }
