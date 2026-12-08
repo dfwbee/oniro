@@ -13,7 +13,6 @@ import {
   Headphones,
   Link2,
   Lock,
-  MessageSquare,
   Mic,
   MicOff,
   Pause,
@@ -21,7 +20,6 @@ import {
   Play,
   QrCode,
   RotateCcw,
-  Send,
   Share2,
   Sliders,
   Sparkles,
@@ -45,12 +43,15 @@ import {
   PlayerCardSecret,
   RoundResult,
 } from '../types/game';
-import { CATEGORIES } from '../data/wordBank';
+import { CATEGORIES, DEFAULT_WORD_BANK } from '../data/wordBank';
+import { getBroadHint } from '../engine/gameEngine';
 import { getVotePickLimit, resolveImposterCount } from '../engine/gameEngine';
 import { haptics } from '../utils/haptics';
 import { soundFX } from '../utils/sound';
 import { CountdownRing } from './CountdownRing';
+import { FanCardPeek } from './FanCardPeek';
 import { GameSettingsPanel } from './GameSettingsPanel';
+import { LiveChatOverlay } from './LiveChatOverlay';
 import { RoundResultsView } from './RoundResultsView';
 
 export interface ActiveTriviaSnapshot {
@@ -93,6 +94,7 @@ interface OnlineRoomProps {
   room: OnlineRoomSnapshot;
   myPlayerId: string;
   myCard: PlayerCardSecret | null;
+  supportedCard?: PlayerCardSecret | null;
   connectionState: 'connected' | 'reconnecting';
   serverClockOffsetMs?: number;
   chatMessages: ChatMessage[];
@@ -130,10 +132,19 @@ const LEGACY_EMOJI_MAP: Record<string, string> = {
 
 const renderReactionEmoji = (raw: string) => LEGACY_EMOJI_MAP[raw] || raw;
 
+// The server may still send the old word-specific hint, so it is loosened here.
+// The hint text is matched back to its category in the word bank.
+function broadOnlineHint(hint: string | null | undefined): string | null {
+  if (!hint) return null;
+  const entry = DEFAULT_WORD_BANK.find((w) => w.hint === hint);
+  return entry ? getBroadHint(entry) : 'Something related to the word';
+}
+
 export const OnlineRoom: React.FC<OnlineRoomProps> = ({
   room,
   myPlayerId,
   myCard,
+  supportedCard = null,
   connectionState,
   serverClockOffsetMs = 0,
   chatMessages,
@@ -173,13 +184,6 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
     });
   }, []);
 
-  // Chat state
-  const [chatInput, setChatInput] = useState('');
-  const [chatOpenMobile, setChatOpenMobile] = useState(false);
-  const [unreadChatCount, setUnreadChatCount] = useState(0);
-  const prevChatLenRef = useRef(chatMessages.length);
-  const chatEndRef = useRef<HTMLDivElement | null>(null);
-
   // Voice Chat (WebRTC Mesh with Mic + Listen-Only Spectator Support)
   const [voiceActive, setVoiceActive] = useState(false);
   const [voiceListenOnly, setVoiceListenOnly] = useState(false);
@@ -200,15 +204,6 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
   const warnedRef = useRef(false);
   const lastPhaseSoundRef = useRef<string>('');
   const lastCountdownHapticRef = useRef<{ phaseKey: string; sec: number } | null>(null);
-
-  useEffect(() => {
-    if (chatOpenMobile) {
-      setUnreadChatCount(0);
-    } else if (chatMessages.length > prevChatLenRef.current) {
-      setUnreadChatCount((c) => c + (chatMessages.length - prevChatLenRef.current));
-    }
-    prevChatLenRef.current = chatMessages.length;
-  }, [chatMessages.length, chatOpenMobile]);
 
   useEffect(() => {
     setIsHoldingCard(false);
@@ -337,11 +332,6 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
 
     return () => clearInterval(interval);
   }, [room.phaseEndsAt, room.pausedRemainingMs, room.phase, room.roundNumber, serverClockOffsetMs, localSound, onSendAction]);
-
-  // Auto-scroll chat
-  useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [chatMessages.length]);
 
   // Voice Peer Connection Helper
   const updateConnectedPeerCount = () => {
@@ -878,23 +868,15 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
     setHasPeekedCard(true);
   };
 
-  const handleSendChat = (e: React.FormEvent) => {
-    e.preventDefault();
-    const clean = chatInput.trim();
-    if (!clean) return;
-    onSendAction({ type: 'room:chat', text: clean });
-    setChatInput('');
-  };
-
   const handleSendReaction = (emoji: string) => {
     if (localSound) soundFX.playReactionPop();
     onSendAction({ type: 'room:reaction', emoji });
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A09] text-[#F4EBDD] pb-20 relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#0A0A09] text-[#F4EBDD] pb-44 relative overflow-x-hidden">
       {/* Floating Real Emoji Reactions Overlay */}
-      <div className="pointer-events-none fixed bottom-24 left-4 sm:left-8 z-40 flex flex-col gap-2">
+      <div className="pointer-events-none fixed bottom-28 right-4 sm:right-8 z-40 flex flex-col gap-2">
         {reactions.map((rx) => (
           <div
             key={rx.id}
@@ -938,23 +920,6 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => setChatOpenMobile((v) => !v)}
-              className={`lg:hidden relative min-h-[38px] px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
-                chatOpenMobile
-                  ? 'bg-[#E26D27] border-[#E26D27] text-[#0A0A09]'
-                  : 'bg-[#141312] border-[#2B2825] text-[#F4EBDD]'
-              }`}
-            >
-              <MessageSquare className="w-4 h-4" />
-              <span>Chat</span>
-              {unreadChatCount > 0 && !chatOpenMobile && (
-                <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-[#E26D27] text-[#0A0A09] text-[10px] font-mono-nums">
-                  {unreadChatCount > 9 ? '9+' : unreadChatCount}
-                </span>
-              )}
-            </button>
-
             {!isSpectator && (
               <button
                 onClick={() => {
@@ -1301,7 +1266,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Primary Game Arena Column */}
-          <div className="lg:col-span-8 space-y-6 order-2 lg:order-1">
+          <div className="lg:col-span-12 space-y-6">
             {/* LOBBY PHASE */}
             {room.phase === 'LOBBY' && (
               <div className="space-y-6">
@@ -1767,7 +1732,12 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
                 {/* Private Hold-to-Reveal Secret Card (or Spectator Live View) */}
                 <div className="md:col-span-5">
-                  {isSpectator ? (
+                  {isSpectator && supportedCard ? (
+                    <FanCardPeek
+                      card={supportedCard}
+                      playerName={myPlayer?.supportingPlayerName}
+                    />
+                  ) : isSpectator ? (
                     <div className="rounded-3xl border border-[#2B2825] bg-[#141312] min-h-[340px] p-6 flex flex-col justify-center items-center text-center">
                       <Eye className="w-8 h-8 text-[#E26D27] mb-3" />
                       <h3 className="text-2xl font-semibold font-display">
@@ -1858,13 +1828,13 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                               <p className="mt-2 text-xs font-medium text-[#1D1712]">
                                 You no get the word. Listen carefully and bluff!
                               </p>
-                              {myCard.hint ? (
+                              {broadOnlineHint(myCard.hint) ? (
                                 <div className="mt-5 p-4 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
                                   <p className="text-xs text-[#B6ABA0]">
                                     Easy Hint
                                   </p>
                                   <p className="text-lg font-semibold font-display text-[#E26D27]">
-                                    {myCard.hint}
+                                    {broadOnlineHint(myCard.hint)}
                                   </p>
                                 </div>
                               ) : (
@@ -2261,95 +2231,16 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
             )}
           </div>
 
-          {/* Right Social Sidebar: Real Emoji Reactions & Live Chat */}
-          <aside
-            className={`lg:col-span-4 space-y-4 order-1 lg:order-2 ${
-              chatOpenMobile ? 'block' : 'hidden lg:block'
-            }`}
-          >
-            {/* Emoji Reactions Strip */}
-            <div className="p-4 rounded-2xl bg-[#141312] border border-[#2B2825]">
-              <p className="text-xs font-semibold text-[#B6ABA0] mb-2">
-                Quick Reactions
-              </p>
-              <div className="grid grid-cols-6 gap-1.5">
-                {REACTIONS.map(({ emoji, label }) => (
-                  <button
-                    key={emoji}
-                    type="button"
-                    aria-label={label}
-                    onClick={() => handleSendReaction(emoji)}
-                    className="min-h-[42px] rounded-xl bg-[#0A0A09] border border-[#2B2825] hover:border-[#E26D27] text-2xl leading-none flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
-                  >
-                    <span>{emoji}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Live Table Chat */}
-            <div className="rounded-2xl bg-[#141312] border border-[#2B2825] flex flex-col h-[380px] sm:h-[420px]">
-              <div className="px-4 py-3 border-b border-[#2B2825] flex items-center justify-between">
-                <span className="text-sm font-semibold font-display flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-[#E26D27]" />
-                  <span>Live Room Chat</span>
-                </span>
-                <span className="text-xs text-[#B6ABA0] font-mono-nums">
-                  {room.players.length} in room
-                </span>
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-4 space-y-3">
-                {chatMessages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`text-xs leading-relaxed ${
-                      msg.isSystem
-                        ? 'text-[#E26D27]'
-                        : 'p-3 rounded-xl bg-[#0A0A09] border border-[#2B2825]'
-                    }`}
-                  >
-                    {!msg.isSystem && (
-                      <span className="font-semibold text-[#E26D27] mr-1.5">
-                        {msg.senderName}:
-                      </span>
-                    )}
-                    <span className={msg.isSystem ? '' : 'text-[#F4EBDD]'}>
-                      {msg.text}
-                    </span>
-                  </div>
-                ))}
-                <div ref={chatEndRef} />
-              </div>
-
-              <form
-                onSubmit={handleSendChat}
-                className="p-3 border-t border-[#2B2825] flex items-center gap-2"
-              >
-                <input
-                  type="text"
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  maxLength={240}
-                  placeholder={
-                    isSpectator
-                      ? 'Cheer or react in live chat...'
-                      : 'Drop a message or reaction...'
-                  }
-                  className="flex-1 px-3 py-3 rounded-xl bg-[#0A0A09] border border-[#2B2825] text-xs text-[#F4EBDD] placeholder:text-[#787166] focus:outline-none focus:border-[#E26D27]"
-                />
-                <button
-                  type="submit"
-                  aria-label="Send chat message"
-                  className="min-h-[38px] min-w-[38px] rounded-xl bg-[#E26D27] text-[#0A0A09] flex items-center justify-center hover:bg-[#F07E38] cursor-pointer"
-                >
-                  <Send className="w-4 h-4" />
-                </button>
-              </form>
-            </div>
-          </aside>
         </div>
       </main>
+
+      <LiveChatOverlay
+        messages={chatMessages}
+        reactions={REACTIONS}
+        onReact={handleSendReaction}
+        onSend={(text) => onSendAction({ type: 'room:chat', text })}
+        placeholder={isSpectator ? 'Cheer in the chat...' : 'Write a message...'}
+      />
 
       {/* Enlarged Room QR / Personal Fan QR Modal */}
       {qrModalOpen && (

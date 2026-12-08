@@ -7,14 +7,6 @@ interface IntroSplash3DProps {
   onComplete: () => void;
 }
 
-const EXTRUSION_LAYERS = [
-  { z: -28, color: '#3B1906' },
-  { z: -22, color: '#6E2D0A' },
-  { z: -16, color: '#9E4210' },
-  { z: -10, color: '#C8561A' },
-  { z: -5, color: '#E26D27' },
-];
-
 export const IntroSplash3D: React.FC<IntroSplash3DProps> = ({ onComplete }) => {
   const [exiting, setExiting] = useState(false);
 
@@ -70,7 +62,7 @@ export const IntroSplash3D: React.FC<IntroSplash3DProps> = ({ onComplete }) => {
             }}
             transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformStyle: 'preserve-3d' }}
-            className="absolute -left-10 sm:-left-20 -top-12 w-36 sm:w-48 h-24 sm:h-32 rounded-2xl bg-[#141312] border border-[#E26D27]/60 shadow-2xl"
+            className="absolute -left-10 sm:-left-20 -top-12 w-36 sm:w-48 h-24 sm:h-32 rounded-2xl bg-[#141312] border border-[#E26D27]/60"
           />
           <motion.div
             aria-hidden="true"
@@ -83,10 +75,10 @@ export const IntroSplash3D: React.FC<IntroSplash3DProps> = ({ onComplete }) => {
             }}
             transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
             style={{ transformStyle: 'preserve-3d' }}
-            className="absolute -right-8 sm:-right-16 -bottom-10 w-36 sm:w-48 h-24 sm:h-32 rounded-2xl bg-[#E26D27]/20 border border-[#F4EBDD]/30 shadow-2xl"
+            className="absolute -right-8 sm:-right-16 -bottom-10 w-36 sm:w-48 h-24 sm:h-32 rounded-2xl bg-[#141312] border border-[#F4EBDD]/20"
           />
 
-          {/* 3D Extruded Oniro wordmark */}
+          {/* Oniro wordmark */}
           <motion.div
             initial={{
               rotateX: 48,
@@ -106,20 +98,6 @@ export const IntroSplash3D: React.FC<IntroSplash3DProps> = ({ onComplete }) => {
             style={{ transformStyle: 'preserve-3d' }}
             className="relative py-4"
           >
-            {/* Extrusion depth slices */}
-            {EXTRUSION_LAYERS.map((layer) => (
-              <span
-                key={layer.z}
-                aria-hidden="true"
-                className="pointer-events-none select-none absolute inset-0 flex items-center justify-center text-7xl sm:text-8xl md:text-9xl font-semibold font-display tracking-tight"
-                style={{
-                  color: layer.color,
-                  transform: `translateZ(${layer.z}px) translateY(${Math.abs(layer.z) * 0.25}px)`,
-                }}
-              >
-                <Wordmark />
-              </span>
-            ))}
 
             {/* Primary Bold Cream Front Face */}
             <h1

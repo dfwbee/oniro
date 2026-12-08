@@ -160,10 +160,13 @@ export default function App() {
   const activeRoomCodeRef = useRef<string | null>(null);
   const myPlayerTokenRef = useRef<string | null>(null);
   const fetchedCardRoundRef = useRef<number>(0);
+  const fetchedFanCardKeyRef = useRef<string>('');
 
   const [onlineRoom, setOnlineRoom] = useState<OnlineRoomSnapshot | null>(null);
   const [myOnlineId, setMyOnlineId] = useState<string | null>(null);
   const [myOnlineCard, setMyOnlineCard] = useState<PlayerCardSecret | null>(null);
+  // Card of the player a fan is cheering for (sent by the server to that player's fans only)
+  const [supportedCard, setSupportedCard] = useState<PlayerCardSecret | null>(null);
   const [onlineError, setOnlineError] = useState<string | null>(null);
   const [onlineConnecting, setOnlineConnecting] = useState(false);
   const [connectionState, setConnectionState] = useState<'connected' | 'reconnecting'>('connected');
@@ -261,6 +264,31 @@ export default function App() {
     const me = onlineRoom.players.find((p) => p.id === myOnlineId);
     if (me?.isSpectator) {
       setMyOnlineCard(null);
+      const fanKey = `${onlineRoom.roundNumber}-${me.supportingPlayerId || ''}`;
+      const roundLive =
+        onlineRoom.roundNumber > 0 &&
+        (onlineRoom.phase === 'CARD_DISTRIBUTION' ||
+          onlineRoom.phase === 'DISCUSSION' ||
+          onlineRoom.phase === 'CLUE_ROUND' ||
+          onlineRoom.phase === 'VOTING' ||
+          onlineRoom.phase === 'FINAL_GUESS');
+      if (!me.supportingPlayerId || !roundLive) {
+        setSupportedCard(null);
+        if (!roundLive) fetchedFanCardKeyRef.current = '';
+      } else if (
+        fetchedFanCardKeyRef.current !== fanKey &&
+        myPlayerTokenRef.current
+      ) {
+        fetchedFanCardKeyRef.current = fanKey;
+        invokeGameAction({
+          action: 'room:get_fan_card',
+          roomCode: onlineRoom.roomCode,
+          playerId: myOnlineId,
+          playerToken: myPlayerTokenRef.current,
+        })
+          .then((res) => setSupportedCard(res.fanCard ?? null))
+          .catch(() => setSupportedCard(null));
+      }
     } else if (
       onlineRoom.roundNumber > 0 &&
       (onlineRoom.phase === 'CARD_DISTRIBUTION' ||
@@ -568,9 +596,11 @@ export default function App() {
     activeRoomCodeRef.current = null;
     myPlayerTokenRef.current = null;
     fetchedCardRoundRef.current = 0;
+    fetchedFanCardKeyRef.current = '';
     setOnlineRoom(null);
     setMyOnlineId(null);
     setMyOnlineCard(null);
+    setSupportedCard(null);
     setChatMessages([]);
     setReactions([]);
     setRtcSignals([]);
@@ -743,6 +773,7 @@ export default function App() {
           room={onlineRoom}
           myPlayerId={myOnlineId}
           myCard={myOnlineCard}
+          supportedCard={supportedCard}
           connectionState={connectionState}
           serverClockOffsetMs={serverClockOffsetMs}
           chatMessages={chatMessages}

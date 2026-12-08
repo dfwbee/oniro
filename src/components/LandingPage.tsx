@@ -32,13 +32,13 @@ interface HeroDeckSample {
 }
 
 const HERO_DECK_SAMPLES: HeroDeckSample[] = [
-  { word: 'Ewa Agoyin', hint: 'Nigerian food', category: 'Naija Food' },
-  { word: 'Enioluwa', hint: 'Nigerian lifestyle influencer', category: 'Influencers' },
-  { word: 'Ojude Oba', hint: 'Annual festival in Ijebu-Ode', category: 'Festivals' },
-  { word: 'OPay', hint: 'Nigerian fintech app', category: 'Nigerian Brands' },
-  { word: 'Peter Obi', hint: 'Nigerian politician', category: 'Politicians' },
-  { word: 'Wizkid', hint: 'Nigerian musician', category: 'Afrobeats' },
-  { word: 'Danfo', hint: 'Public transportation', category: 'Everyday Naija' },
+  { word: 'Ewa Agoyin', hint: 'Something you can eat', category: 'Naija Food' },
+  { word: 'Enioluwa', hint: 'Someone people follow online', category: 'Influencers' },
+  { word: 'Ojude Oba', hint: 'A celebration', category: 'Festivals' },
+  { word: 'OPay', hint: 'A name you see every day', category: 'Nigerian Brands' },
+  { word: 'Peter Obi', hint: 'Someone in public life', category: 'Politicians' },
+  { word: 'Wizkid', hint: 'Something to do with music', category: 'Afrobeats' },
+  { word: 'Danfo', hint: 'Something from daily life', category: 'Everyday Naija' },
 ];
 
 const DEMO_NAMES = ['Tunde', 'Amaka', 'Chidi', 'Zainab'];

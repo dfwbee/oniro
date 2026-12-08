@@ -15,6 +15,31 @@ import {
 } from '../types/game';
 import { getCategoryName, isWordGuessMatch } from '../data/wordBank';
 
+// The Oniro only gets a loose nudge about the topic, never something that points at the word
+const BROAD_HINTS: Record<string, string> = {
+  naija_food: 'Something you can eat',
+  music: 'Something to do with music',
+  slangs_pidgin: 'Something people say',
+  family_wahala: 'Something from family life',
+  influencers: 'Someone people follow online',
+  celebrities: 'Someone famous',
+  brands: 'A name you see every day',
+  politics: 'Someone in public life',
+  festivals: 'A celebration',
+  cities_places: 'A place in Naija',
+  nollywood: 'Something from the movies',
+  yoruba_nollywood: 'Something from the movies',
+  pop_culture: 'Something from online',
+  campus_life: 'Something from school life',
+  sports: 'Something from sports',
+  tradition_culture: 'Something from tradition',
+  childhood_stories: 'Something from growing up',
+  everyday_naija: 'Something from daily life',
+};
+export function getBroadHint(entry: { category: string }): string {
+  return BROAD_HINTS[entry.category] || 'Something related to the word';
+}
+
 export function shuffleArray<T>(items: T[]): T[] {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -172,7 +197,7 @@ export function assignRoundCards(
         playerId: p.id,
         role: 'oniro',
         word: null,
-        hint: settings.imposterGetsHint ? wordEntry.hint : null,
+        hint: settings.imposterGetsHint ? getBroadHint(wordEntry) : null,
       };
     }
     return {
@@ -238,7 +263,7 @@ export function assignRoundCards(
           playerId: p.id,
           role: 'oniro',
           word: null,
-          hint: settings.imposterGetsHint ? wordEntry.hint : null,
+          hint: settings.imposterGetsHint ? getBroadHint(wordEntry) : null,
           allies: otherAllies,
         };
       } else {
