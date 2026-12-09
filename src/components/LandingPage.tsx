@@ -32,13 +32,13 @@ interface HeroDeckSample {
 }
 
 const HERO_DECK_SAMPLES: HeroDeckSample[] = [
-  { word: 'Ewa Agoyin', hint: 'Something you can eat', category: 'Naija Food' },
-  { word: 'Enioluwa', hint: 'Someone people follow online', category: 'Influencers' },
-  { word: 'Ojude Oba', hint: 'A celebration', category: 'Festivals' },
-  { word: 'OPay', hint: 'A name you see every day', category: 'Nigerian Brands' },
-  { word: 'Peter Obi', hint: 'Someone in public life', category: 'Politicians' },
-  { word: 'Wizkid', hint: 'Something to do with music', category: 'Afrobeats' },
-  { word: 'Danfo', hint: 'Something from daily life', category: 'Everyday Naija' },
+  { word: 'Ewa Agoyin', hint: 'Nigerian main dish', category: 'Naija Food' },
+  { word: 'Enioluwa', hint: 'Popular Nigerian online creator', category: 'Influencers' },
+  { word: 'Ojude Oba', hint: 'Traditional or cultural celebration', category: 'Festivals' },
+  { word: 'OPay', hint: 'Nigerian fintech or payment brand', category: 'Nigerian Brands' },
+  { word: 'Peter Obi', hint: 'Nigerian national political leader', category: 'Politicians' },
+  { word: 'Wizkid', hint: 'Afrobeats or Afro-pop star', category: 'Afrobeats' },
+  { word: 'Danfo', hint: 'Nigerian street transit or road hustle', category: 'Everyday Naija' },
 ];
 
 const DEMO_NAMES = ['Tunde', 'Amaka', 'Chidi', 'Zainab'];
@@ -110,7 +110,7 @@ const GAME_MODES: Array<{
     num: '01',
     title: 'Classic Oniro',
     tagline: 'One liar in the circle',
-    desc: 'Most players get the exact Nigerian word. The Oniro only gets a broad hint—or no hint at all if the host turns hints off.',
+    desc: 'Most players get the exact Nigerian word. The Oniro gets a medium hint—or no hint at all if the host turns hints off.',
     meta: '3–30 Players · Final Guess Rule',
   },
   {
@@ -892,7 +892,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           </p>
                           <p className="text-xs text-[#B6ABA0]">
                             {simHintOn
-                              ? 'Oniros receive a broad category hint'
+                              ? 'Oniros receive a medium hint'
                               : 'No hint — pure bluffing'}
                           </p>
                         </div>

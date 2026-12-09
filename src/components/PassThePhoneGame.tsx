@@ -958,7 +958,7 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                       </p>
                       {currentSecret.hint ? (
                         <div className="mt-6 p-4 rounded-2xl bg-[#0A0A09] text-[#F4EBDD]">
-                          <p className="text-xs text-[#B6ABA0]">Your Easy Hint</p>
+                          <p className="text-xs text-[#B6ABA0]">Your Medium Hint</p>
                           <p className="mt-1 text-xl font-semibold font-display text-[#E26D27]">
                             {currentSecret.hint}
                           </p>

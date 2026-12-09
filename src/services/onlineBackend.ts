@@ -26,6 +26,7 @@ export interface GameActionResponse {
   playerToken?: string;
   room?: OnlineRoomSnapshot;
   myCard?: PlayerCardSecret | null;
+  fanCard?: PlayerCardSecret | null;
   serverNow?: number;
 }
 

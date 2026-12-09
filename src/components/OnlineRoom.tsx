@@ -44,7 +44,7 @@ import {
   RoundResult,
 } from '../types/game';
 import { CATEGORIES, DEFAULT_WORD_BANK } from '../data/wordBank';
-import { getBroadHint } from '../engine/gameEngine';
+import { getMediumHint } from '../engine/gameEngine';
 import { getVotePickLimit, resolveImposterCount } from '../engine/gameEngine';
 import { haptics } from '../utils/haptics';
 import { soundFX } from '../utils/sound';
@@ -132,12 +132,12 @@ const LEGACY_EMOJI_MAP: Record<string, string> = {
 
 const renderReactionEmoji = (raw: string) => LEGACY_EMOJI_MAP[raw] || raw;
 
-// The server may still send the old word-specific hint, so it is loosened here.
-// The hint text is matched back to its category in the word bank.
-function broadOnlineHint(hint: string | null | undefined): string | null {
+// Convert any raw legacy word-specific server hint into a medium-difficulty hint,
+// while preserving already-medium hints from the updated server or custom words.
+function mediumOnlineHint(hint: string | null | undefined): string | null {
   if (!hint) return null;
   const entry = DEFAULT_WORD_BANK.find((w) => w.hint === hint);
-  return entry ? getBroadHint(entry) : 'Something related to the word';
+  return entry ? getMediumHint(entry) : hint;
 }
 
 export const OnlineRoom: React.FC<OnlineRoomProps> = ({
@@ -1734,7 +1734,10 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                 <div className="md:col-span-5">
                   {isSpectator && supportedCard ? (
                     <FanCardPeek
-                      card={supportedCard}
+                      card={{
+                        ...supportedCard,
+                        hint: mediumOnlineHint(supportedCard.hint),
+                      }}
                       playerName={myPlayer?.supportingPlayerName}
                     />
                   ) : isSpectator ? (
@@ -1828,13 +1831,13 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                               <p className="mt-2 text-xs font-medium text-[#1D1712]">
                                 You no get the word. Listen carefully and bluff!
                               </p>
-                              {broadOnlineHint(myCard.hint) ? (
+                              {mediumOnlineHint(myCard.hint) ? (
                                 <div className="mt-5 p-4 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
                                   <p className="text-xs text-[#B6ABA0]">
-                                    Easy Hint
+                                    Medium Hint
                                   </p>
                                   <p className="text-lg font-semibold font-display text-[#E26D27]">
-                                    {broadOnlineHint(myCard.hint)}
+                                    {mediumOnlineHint(myCard.hint)}
                                   </p>
                                 </div>
                               ) : (
