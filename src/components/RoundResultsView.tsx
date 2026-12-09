@@ -118,7 +118,7 @@ export const RoundResultsView: React.FC<RoundResultsViewProps> = ({
             </p>
           )}
           <p className="mt-2 text-sm text-[#B6ABA0]">
-            Category Hint: <span className="text-[#E26D27] font-semibold">{result.hint}</span>
+            Oniro Hint: <span className="text-[#E26D27] font-semibold">{result.hint}</span>
           </p>
           {result.finalGuessSubmitted !== null && (
             <p className="mt-3 pt-3 border-t border-[#2B2825] text-sm text-[#B6ABA0]">

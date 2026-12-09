@@ -1835,7 +1835,7 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                               {mediumOnlineHint(myCard.hint) ? (
                                 <div className="mt-4 p-4 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
                                   <p className="text-xs text-[#B6ABA0]">
-                                    Medium Hint
+                                    Your Hint
                                   </p>
                                   <p className="text-lg font-semibold font-display text-[#F4EBDD]">
                                     {mediumOnlineHint(myCard.hint)}

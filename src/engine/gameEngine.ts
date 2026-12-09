@@ -15,202 +15,278 @@ import {
 } from '../types/game';
 import { getCategoryName, isWordGuessMatch } from '../data/wordBank';
 
-// Medium-difficulty Oniro hints: narrows the sub-topic or vibe so the Oniro can
-// participate in clues without giving away the exact secret word.
+const GENERIC_HINT_TOKENS = new Set([
+  'rice', 'soup', 'bank', 'house', 'party', 'water', 'yam', 'bread', 'beans',
+  'oil', 'nigerian', 'lagos', 'abuja', 'school', 'movie', 'street', 'nigeria',
+  'fish', 'meat', 'chicken', 'pepper', 'biscuit', 'drink', 'king', 'queen',
+  'prince', 'boy', 'girl', 'man', 'woman', 'star', 'show', 'day', 'night',
+  'game', 'card', 'club', 'state', 'road', 'bridge', 'island', 'time', 'life',
+  'food', 'music', 'story', 'town', 'brother', 'sister', 'family', 'wedding',
+  'market', 'dance', 'challenge', 'festival', 'carnival', 'university', 'hall',
+  'stadium', 'airport', 'resort', 'beach', 'rock', 'porridge', 'roll', 'race',
+  'fans', 'film', 'drama', 'comedy', 'sunday', 'african', 'super', 'class',
+  'first', 'second', 'year', 'born', 'from', 'with', 'that', 'this', 'your',
+  'free', 'soft', 'dark', 'black', 'white', 'green', 'blue',
+]);
+
+function getSafeRelatedWord(word?: string, relatedWord?: string): string | null {
+  const rel = relatedWord?.trim();
+  if (!rel) return null;
+  const w = (word || '').trim().toLowerCase();
+  const r = rel.toLowerCase();
+  if (!w) return rel;
+  if (w.includes(r) || r.includes(w)) return null;
+
+  const wTokens = w.split(/[^a-z0-9]+/).filter((t) => t.length >= 4 && !GENERIC_HINT_TOKENS.has(t));
+  const rTokens = new Set(r.split(/[^a-z0-9]+/).filter((t) => t.length >= 4 && !GENERIC_HINT_TOKENS.has(t)));
+  if (wTokens.some((t) => rTokens.has(t))) return null;
+
+  return rel;
+}
+
+// Easier Oniro hints: gives a clear sub-topic plus a closely related example
+// (without defining or leaking the secret word) so the Oniro can engage and
+// slip-ups are easier to spot.
 export function getMediumHint(entry: {
   category: string;
   word?: string;
   hint?: string;
+  relatedWord?: string;
 }): string {
   const cat = entry.category || '';
-  const text = `${entry.word || ''} ${entry.hint || ''}`.toLowerCase();
+  const wordLower = (entry.word || '').toLowerCase();
+  const text = `${wordLower} ${(entry.hint || '').toLowerCase()}`;
 
-  const has = (...terms: string[]) => terms.some((t) => text.includes(t));
+  const matchIn = (haystack: string, terms: string[]) =>
+    terms.some((t) => {
+      const clean = t.trim().toLowerCase();
+      const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (clean.length <= 4) {
+        return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`).test(haystack);
+      }
+      return new RegExp(`(?:^|[^a-z0-9])${escaped}`).test(haystack);
+    });
 
+  const has = (...terms: string[]) => matchIn(text, terms);
+  const wordHas = (...terms: string[]) => matchIn(wordLower, terms);
+
+  let subTopic = '';
   switch (cat) {
     case 'naija_food':
-      if (has('swallow', 'amala', 'eba', 'fufu', 'pounded yam', 'semovita', 'tuwo', 'lafun')) {
-        return 'Nigerian swallow';
+      if (wordHas('amala', 'eba', 'fufu', 'pounded yam', 'semovita', 'tuwo', 'lafun')) {
+        subTopic = 'Nigerian swallow';
+      } else if (has('jollof', 'ofada', 'fried rice', 'coconut rice', 'banga rice', 'native jollof')) {
+        subTopic = 'Nigerian rice dish';
+      } else if (
+        wordHas('ewedu', 'gbegiri', 'efo', 'ayamase', 'soup', 'stew', 'ofe', 'miyam', 'miyan', 'okro', 'egusi', 'ogbono', 'afang', 'edikang') ||
+        has('soup', 'ewedu', 'gbegiri', 'efo', 'ayamase', 'stew', 'ofe', 'miyam', 'miyan', 'okro', 'egusi', 'ogbono', 'afang', 'edikang', 'pepper soup')
+      ) {
+        subTopic = 'Traditional Nigerian soup or stew';
+      } else if (has('swallow', 'amala', 'eba', 'fufu', 'pounded yam', 'semovita', 'tuwo', 'lafun')) {
+        subTopic = 'Nigerian swallow';
+      } else if (has('suya', 'kilishi', 'asun', 'nkwobi', 'isi ewu', 'gizdodo', 'dambu', 'goat', 'beef')) {
+        subTopic = 'Spiced Nigerian meat dish';
+      } else if (has('zobo', 'chapman', 'tiger nut', 'fura', 'palm wine', 'drink', 'milk', 'mocktail')) {
+        subTopic = 'Popular Nigerian drink';
+      } else if (has('akara', 'boli', 'puff', 'chin chin', 'buns', 'meat pie', 'fish roll', 'egg roll', 'bread', 'chips', 'kuli', 'ojojo', 'dundun', 'yamarita', 'dodo', 'pap')) {
+        subTopic = 'Nigerian snack or street bite';
+      } else if (has('beans', 'ewa', 'moi moi', 'okpa', 'ekuru', 'yam', 'porridge', 'abacha', 'ukwa', 'ugba')) {
+        subTopic = 'Nigerian beans, yam, or local dish';
+      } else {
+        subTopic = 'Nigerian main dish';
       }
-      if (has('soup', 'ewedu', 'gbegiri', 'efo', 'ayamase', 'stew', 'ofe ', 'miyam', 'miyan', 'okro', 'egusi', 'ogbono', 'afang', 'edikang', 'pepper soup')) {
-        return 'Traditional Nigerian soup or stew';
-      }
-      if (has('suya', 'kilishi', 'asun', 'nkwobi', 'isi ewu', 'gizdodo', 'dambu', 'goat', 'beef')) {
-        return 'Spiced Nigerian meat dish';
-      }
-      if (has('zobo', 'chapman', 'tiger nut', 'fura', 'palm wine', 'drink', 'milk', 'mocktail')) {
-        return 'Popular Nigerian drink';
-      }
-      if (has('akara', 'boli', 'puff', 'chin chin', 'buns', 'meat pie', 'fish roll', 'egg roll', 'bread', 'chips', 'kuli', 'ojojo', 'dundun', 'yamarita', 'dodo', 'pap')) {
-        return 'Nigerian snack or street bite';
-      }
-      return 'Nigerian main dish';
+      break;
 
     case 'music':
       if (has('fuji', 'juju', 'highlife', 'sunny ade', 'ebenezer obey', 'kwam 1', 'pasuma', 'osupa', 'fela', 'lagbaja', 'seun kuti', 'femi kuti', 'dede', 'asa', '2baba', 'p-square', 'dbanj', 'wande', 'timaya', 'duncan', 'flavour')) {
-        return 'Nigerian music legend or pioneer';
+        subTopic = 'Nigerian music legend or pioneer';
+      } else if (has('rap', 'rapper', 'hip-hop', 'olamide', 'phyno', 'm.i abaga', 'ice prince', 'vector', 'reminisce', 'ladipoe', 'blaqbonez', 'odumodu', 'bars', 'lyricist')) {
+        subTopic = 'Nigerian hip-hop artist';
+      } else if (has('street-hop', 'street-pop', 'shallipopi', 'portable', 'naira marley', 'zlatan', 'zinoleesky', 'bella shmurda', 'seyi vibez')) {
+        subTopic = 'Nigerian street-hop star';
+      } else {
+        subTopic = 'Afrobeats or Afro-pop star';
       }
-      if (has('rap', 'rapper', 'hip-hop', 'olamide', 'phyno', 'm.i abaga', 'ice prince', 'vector', 'reminisce', 'ladipoe', 'blaqbonez', 'odumodu', 'bars', 'lyricist')) {
-        return 'Nigerian hip-hop artist';
-      }
-      if (has('street-hop', 'street-pop', 'shallipopi', 'portable', 'naira marley', 'zlatan', 'zinoleesky', 'bella shmurda', 'seyi vibez')) {
-        return 'Nigerian street-hop star';
-      }
-      return 'Afrobeats or Afro-pop star';
+      break;
 
     case 'slangs_pidgin':
       if (has('odogwu', 'idan', 'composure', 'steeze', 'aura', 'boss', 'chairman', 'drip', 'grace', 'doings', 'level')) {
-        return 'Naija slang for status or vibe';
+        subTopic = 'Naija slang for status or vibe';
+      } else if (has('wahala', 'sapa', 'shege', 'vawulence', 'gbas', 'cast', 'stress', 'broke', 'trouble', 'chaos', 'problem', 'suffer')) {
+        subTopic = 'Naija slang for drama or struggle';
+      } else {
+        subTopic = 'Popular Naija expression or catchphrase';
       }
-      if (has('wahala', 'sapa', 'shege', 'vawulence', 'gbas', 'cast', 'stress', 'broke', 'trouble', 'chaos', 'problem', 'suffer')) {
-        return 'Naija slang for drama or struggle';
-      }
-      return 'Popular Naija expression or catchphrase';
+      break;
 
     case 'family_wahala':
       if (has('parent', 'aunt', 'uncle', 'daughter', 'born', 'mummy', 'daddy', 'neighbour', 'relative', 'elder', 'sibling', 'cousin')) {
-        return 'Nigerian family member or dynamic';
+        subTopic = 'Nigerian family member or dynamic';
+      } else if (has('wedding', 'meeting', 'christmas', 'devotion', 'aso ebi', 'sunday', 'naming', 'party', 'feast', 'prayer', 'ceremony')) {
+        subTopic = 'Nigerian family gathering or ritual';
+      } else {
+        subTopic = 'Relatable Nigerian home wahala';
       }
-      if (has('wedding', 'meeting', 'christmas', 'devotion', 'aso ebi', 'sunday', 'naming', 'party', 'feast', 'prayer', 'ceremony')) {
-        return 'Nigerian family gathering or ritual';
-      }
-      return 'Classic Nigerian home experience';
+      break;
 
     case 'influencers':
       if (has('skit', 'comic', 'comedy', 'sabinus', 'shaggi', 'brain jotter', 'taaooma', 'macaroni', 'lasisi', 'sydney', 'nasboi', 'shank', 'kiekie', 'funny')) {
-        return 'Nigerian comedy skitmaker';
+        subTopic = 'Nigerian comedy skitmaker';
+      } else {
+        subTopic = 'Popular Nigerian online creator';
       }
-      return 'Popular Nigerian online creator';
+      break;
 
     case 'celebrities':
       if (has('film', 'nollywood', 'actress', 'actor', 'cinema', 'screen', 'movie', 'funke', 'odunlade', 'genevieve', 'omotola', 'mofe-damijo', 'mercy johnson', 'toyin')) {
-        return 'Famous Nigerian screen star';
+        subTopic = 'Famous Nigerian screen star';
+      } else if (has('music', 'producer', 'comedian', 'stand-up', 'rapper', 'host', 'jazz', 'basketmouth', 'bovi', 'falz', 'ebuka', 'blogger')) {
+        subTopic = 'Nigerian entertainment icon';
+      } else {
+        subTopic = 'Well-known Nigerian public figure';
       }
-      if (has('music', 'producer', 'comedian', 'stand-up', 'rapper', 'host', 'jazz', 'basketmouth', 'bovi', 'falz', 'ebuka', 'blogger')) {
-        return 'Nigerian entertainment icon';
-      }
-      return 'Well-known Nigerian public icon';
+      break;
 
     case 'brands':
       if (has('telecom', 'network', 'mtn', 'airtel', 'glo', '9mobile', 'data plan')) {
-        return 'Nigerian telecom network';
+        subTopic = 'Nigerian telecom network';
+      } else if (has('fintech', 'wallet', 'pos', 'checkout', 'payment', 'opay', 'palmpay', 'kuda', 'moniepoint', 'paystack', 'flutterwave', 'app-only bank')) {
+        subTopic = 'Nigerian fintech or payment brand';
+      } else if (has('bank', 'gtbank', 'zenith', 'access', 'first bank', 'uba', 'fidelity', 'wema', 'stanbic')) {
+        subTopic = 'Nigerian commercial bank';
+      } else if (has('noodles', 'milk', 'chicken', 'eatery', 'fast-food', 'sausage', 'drink', 'malt', 'biscuit', 'snack', 'food', 'mr biggs')) {
+        subTopic = 'Nigerian food, drink, or eatery brand';
+      } else {
+        subTopic = 'Major Nigerian consumer brand';
       }
-      if (has('fintech', 'wallet', 'pos', 'checkout', 'payment', 'opay', 'palmpay', 'kuda', 'moniepoint', 'paystack', 'flutterwave', 'app-only bank')) {
-        return 'Nigerian fintech or payment brand';
-      }
-      if (has('bank', 'gtbank', 'zenith', 'access', 'first bank', 'uba', 'fidelity', 'wema', 'stanbic')) {
-        return 'Nigerian commercial bank';
-      }
-      if (has('noodles', 'milk', 'chicken', 'eatery', 'fast-food', 'sausage', 'drink', 'malt', 'biscuit', 'snack', 'food', 'mr biggs')) {
-        return 'Nigerian food, drink, or eatery brand';
-      }
-      return 'Major Nigerian consumer brand';
+      break;
 
     case 'politics':
       if (has('president', 'tinubu', 'obi', 'atiku', 'jonathan', 'obasanjo', 'osinbajo', 'kwankwaso', 'shettima', 'sowore')) {
-        return 'Nigerian national political leader';
+        subTopic = 'Nigerian national political leader';
+      } else if (has('inec', 'efcc', 'cbn', 'aso rock', 'assembly', 'june 12', 'october 1', 'pvc', 'subsidy', 'minimum wage', 'bridge', 'redesign', 'national cake', 'election', 'umpire')) {
+        subTopic = 'Nigerian civic institution or national topic';
+      } else {
+        subTopic = 'Nigerian governor or public leader';
       }
-      if (has('inec', 'efcc', 'cbn', 'aso rock', 'assembly', 'june 12', 'october 1', 'pvc', 'subsidy', 'minimum wage', 'bridge', 'redesign', 'national cake', 'election', 'umpire')) {
-        return 'Nigerian civic institution or national topic';
-      }
-      return 'Nigerian governor or public leader';
+      break;
 
     case 'festivals':
       if (has('carnival', 'carniriv', 'felabration', 'detty december', 'flytime', 'countdown', 'rhythm', 'experience', 'homecoming', 'nativeland', 'afrima', 'gidi', 'palmwine', 'concert')) {
-        return 'Nigerian carnival or music celebration';
+        subTopic = 'Nigerian carnival or music celebration';
+      } else {
+        subTopic = 'Traditional or cultural celebration';
       }
-      return 'Traditional or cultural celebration';
+      break;
 
     case 'cities_places':
       if (has('lekki', 'yaba', 'ojuelegba', 'computer village', 'balogun', 'victoria island', 'ikoyi', 'banana island', 'ikeja', 'surulere', 'oshodi', 'ajah', 'ikorodu', 'badagry', 'epe', 'festac', 'alaba', 'mile 12', 'idumota', 'tarkwa', 'elegushi', 'iganmu', 'terra kulture', 'nike art', 'ladipo', 'murtala')) {
-        return 'Well-known Lagos spot or area';
+        subTopic = 'Well-known Lagos spot or area';
+      } else if (has('rock', 'resort', 'springs', 'reserve', 'castle', 'bridge', 'expressway', 'grove', 'falls', 'lake')) {
+        subTopic = 'Famous Nigerian landmark or attraction';
+      } else {
+        subTopic = 'Major Nigerian city or district';
       }
-      if (has('rock', 'resort', 'springs', 'reserve', 'castle', 'bridge', 'expressway', 'grove', 'falls', 'lake')) {
-        return 'Famous Nigerian landmark or attraction';
-      }
-      return 'Major Nigerian city or district';
+      break;
 
     case 'nollywood':
       if (has('edochie', 'ozokwor', 'nouah', 'ibu', 'akindele', 'actor', 'actress', 'star')) {
-        return 'Iconic Nollywood actor';
+        subTopic = 'Iconic Nollywood actor';
+      } else if (has('series', 'tv', 'tinsel', 'fuji house', 'checkmate', 'super story', 'papa ajasco', 'johnsons', 'flatmates', 'skinny girl', 'ndani', 'blood sisters', 'shanty town', 'far from home', 'flawsome', 'smart money', 'jenifa')) {
+        subTopic = 'Popular Nigerian TV or web series';
+      } else {
+        subTopic = 'Classic or hit Nollywood film';
       }
-      if (has('series', 'tv', 'tinsel', 'fuji house', 'checkmate', 'super story', 'papa ajasco', 'johnsons', 'flatmates', 'skinny girl', 'ndani', 'blood sisters', 'shanty town', 'far from home', 'flawsome', 'smart money', 'jenifa')) {
-        return 'Popular Nigerian TV or web series';
-      }
-      return 'Classic or hit Nollywood film';
+      break;
 
     case 'yoruba_nollywood':
-      if (has('saworoide', 'agogo eewo', 'ti oluwa', 'koto orun', 'eran iya', 'oleku', 'maami', 'arugba', 'king of thieves', 'elesin oba', 'ajakaju', 'lisabi', 'ayinla', 'owo blow', 'omo ghetto', 'alakada', 'ada omo', 'buka street', 'tribe called judah', 'efunsetan')) {
-        return 'Classic or hit Yoruba movie';
+      if (has('saworoide', 'agogo eewo', 'ti oluwa', 'koto orun', 'eran iya', 'oleku', 'maami', 'arugba', 'ayinla', 'owo blow', 'efunsetan')) {
+        subTopic = 'Classic Yoruba drama or satire film';
+      } else if (has('king of thieves', 'elesin oba', 'ajakaju', 'lisabi', 'jagun')) {
+        subTopic = 'Yoruba epic or historical film';
+      } else if (has('omo ghetto', 'alakada', 'ada omo', 'buka street', 'tribe called judah')) {
+        subTopic = 'Hit modern Yoruba comedy-drama';
+      } else {
+        subTopic = 'Yoruba cinema actor or filmmaker';
       }
-      return 'Yoruba cinema actor or filmmaker';
+      break;
 
     case 'pop_culture':
       if (has('bbnaija', 'tacha', 'mercy eke', 'laycon', 'whitemoney', 'phyna', 'ilebaye', 'erica', 'ceec', 'alex', 'pere', 'kellyrae', 'idol', 'gulder', 'millionaire', 'edoho', 'reality')) {
-        return 'Nigerian reality TV or show moment';
+        subTopic = 'Nigerian reality TV or show moment';
+      } else if (has('gwo gwo', 'ojapiano', 'calm down', 'omo x', 'there is god', 'my oga', 'off the mic', 'achalugo', 'gentleman mike', 'unavailable', 'tyla', 'kese', 'zanku', 'shaku', 'skelewu', 'kukere', 'alanta', 'yahoozee', 'dance', 'challenge')) {
+        subTopic = 'Viral Naija trend, meme, or dance';
+      } else {
+        subTopic = 'Nigerian social media or pop moment';
       }
-      if (has('gwo gwo', 'ojapiano', 'calm down', 'omo x', 'there is god', 'my oga', 'off the mic', 'achalugo', 'gentleman mike', 'unavailable', 'tyla', 'kese', 'zanku', 'shaku', 'skelewu', 'kukere', 'alanta', 'yahoozee', 'dance', 'challenge')) {
-        return 'Viral Naija trend, meme, or dance';
-      }
-      return 'Nigerian internet culture or media';
+      break;
 
     case 'campus_life':
       if (has('unilag', 'oau', 'ibadan', 'unn', 'abu zaria', 'covenant', 'lasu', 'uniben', 'uniport', 'unizik', 'futa', 'futo', 'buk', 'unilorin', 'babcock', 'yabatech', 'hall', 'university', 'campus')) {
-        return 'Nigerian university or campus hall';
+        subTopic = 'Nigerian university or campus hall';
+      } else if (has('asuu', 'jamb', 'carry over', 'first class', 'spill over', 'post-utme', 'cut-off', 'handout', 'test', 'attendance', 'tdb', 'jacking', 'cram', 'expo', 'giraffing', 'lecture', 'project', 'matriculation', 'convocation', 'course rep', 'exam')) {
+        subTopic = 'Nigerian university academic hurdle';
+      } else {
+        subTopic = 'Nigerian student or service-year life';
       }
-      if (has('asuu', 'jamb', 'carry over', 'first class', 'spill over', 'post-utme', 'cut-off', 'handout', 'test', 'attendance', 'tdb', 'jacking', 'cram', 'expo', 'giraffing', 'lecture', 'project', 'matriculation', 'convocation', 'course rep', 'exam')) {
-        return 'Nigerian university academic hurdle';
-      }
-      return 'Nigerian student or service-year life';
+      break;
 
     case 'sports':
       if (has('super eagles', 'super falcons', 'd-tigress', 'enyimba', 'remo', 'shooting', 'rangers', 'pillars', 'afcon', 'stadium', 'usa 94', 'atlanta 96', 'jersey')) {
-        return 'Nigerian team, tournament, or arena';
+        subTopic = 'Nigerian team, tournament, or arena';
+      } else if (has('viewing', 'monkey post', 'five-aside', 'arsenal', 'man utd', 'bet9ja', 'sportybet', 'fantasy')) {
+        subTopic = 'Nigerian football fan culture';
+      } else {
+        subTopic = 'Nigerian sports star or legend';
       }
-      if (has('viewing', 'monkey post', 'five-aside', 'arsenal', 'man utd', 'bet9ja', 'sportybet', 'fantasy')) {
-        return 'Nigerian football fan culture';
-      }
-      return 'Nigerian sports star or legend';
+      break;
 
     case 'tradition_culture':
       if (has('aso ebi', 'agbada', 'gele', 'isiagu', 'adire', 'ankara', 'coral', 'iro', 'aso oke', 'sokoto', 'fila', 'babanriga', 'wrapper', 'etibo', 'kaftan', 'senator', 'henna', 'fabric', 'attire', 'wear')) {
-        return 'Traditional Nigerian attire or fabric';
+        subTopic = 'Traditional Nigerian attire or fabric';
+      } else if (has('drum', 'ogene', 'shekere', 'kakaki', 'chieftaincy', 'ooni', 'oba', 'sultan', 'obi of onitsha', 'masquerade', 'royal')) {
+        subTopic = 'Nigerian royal title, drum, or symbol';
+      } else {
+        subTopic = 'Nigerian cultural custom or ceremony';
       }
-      if (has('drum', 'ogene', 'shekere', 'kakaki', 'chieftaincy', 'ooni', 'oba', 'sultan', 'obi of onitsha', 'masquerade', 'royal')) {
-        return 'Nigerian royal title, drum, or symbol';
-      }
-      return 'Nigerian cultural custom or ceremony';
+      break;
 
     case 'childhood_stories':
       if (has('suwe', 'ten-ten', 'boju', 'police and thief', 'tinko', 'garden', 'fire on the mountain', 'okoto', 'whot', 'ludo', 'snake and ladder', 'ayo olopon', 'table soccer', 'paper boat', 'paper airplane', 'elastic', 'biro fight', 'sand house', 'catapult', 'tyre', 'bicycle')) {
-        return 'Classic Nigerian childhood game';
+        subTopic = 'Classic Nigerian childhood game';
+      } else if (has('ijapa', 'moonlight', 'primer', 'grammar', 'alawiye', 'chike', 'eze goes', 'sugar girl', 'silver spoon', 'drummer boy', 'mallam ilia', 'sugar ant', 'tortoise', 'anansi', 'koi koi', 'bush baby', 'mami wata', 'abula', 'storyland')) {
+        subTopic = 'Nigerian childhood story, book, or myth';
+      } else if (has('biscuit', 'goody', 'baba dudu', 'trebor', 'choki', 'ping pong', 'fanyogo', 'fanice', 'ice water', 'lolly', 'bobo', 'capri-sonne', 'golden morn', 'milo', 'bournvita', 'garri', 'candy', 'snack', 'drink')) {
+        subTopic = 'Nostalgic childhood treat or drink';
+      } else if (has('tom and jerry', 'pink panther', 'voltron', 'power rangers', 'supa strikas', 'ben 10', 'avatar', 'hannah montana', 'so raven', 'samurai jack', 'teletubbies', 'barney', 'biker mice')) {
+        subTopic = 'Nostalgic childhood cartoon or TV show';
+      } else {
+        subTopic = 'Nigerian school or childhood memory';
       }
-      if (has('ijapa', 'moonlight', 'primer', 'grammar', 'alawiye', 'chike', 'eze goes', 'sugar girl', 'silver spoon', 'drummer boy', 'mallam ilia', 'sugar ant', 'tortoise', 'anansi', 'koi koi', 'bush baby', 'mami wata', 'abula', 'storyland')) {
-        return 'Nigerian childhood story, book, or myth';
-      }
-      if (has('biscuit', 'goody', 'baba dudu', 'trebor', 'choki', 'ping pong', 'fanyogo', 'fanice', 'ice water', 'lolly', 'bobo', 'capri-sonne', 'golden morn', 'milo', 'bournvita', 'garri', 'candy', 'snack', 'drink')) {
-        return 'Nostalgic childhood treat or drink';
-      }
-      if (has('tom and jerry', 'pink panther', 'voltron', 'power rangers', 'supa strikas', 'ben 10', 'avatar', 'hannah montana', 'so raven', 'samurai jack', 'teletubbies', 'barney', 'biker mice')) {
-        return 'Nostalgic childhood cartoon or TV show';
-      }
-      return 'Nigerian school or childhood memory';
+      break;
 
     case 'everyday_naija':
       if (has('danfo', 'keke', 'okada', 'brt', 'conductor', 'agbero', 'lastma', 'traffic', 'hawker')) {
-        return 'Nigerian street transit or road hustle';
+        subTopic = 'Nigerian street transit or road hustle';
+      } else if (has('nepa', 'pure water', 'generator', 'better pass', 'fuel', 'meter', 'borehole', 'harmattan', 'mosquito', 'lamp', 'power bank', 'diesel', 'inverter', 'solar', 'waterlogged', 'sachet water', 'dispenser')) {
+        subTopic = 'Nigerian daily utility or weather life';
+      } else if (has('sunday rice', 'small chops', 'mama put', 'vigil', 'morning cry', 'mineral', 'takeaway', 'wedding', 'bole', 'jollof', 'environmental')) {
+        subTopic = 'Everyday Nigerian street or home culture';
+      } else {
+        subTopic = 'Everyday Nigerian street hustle';
       }
-      if (has('nepa', 'pure water', 'generator', 'better pass', 'fuel', 'meter', 'borehole', 'harmattan', 'mosquito', 'lamp', 'power bank', 'diesel', 'inverter', 'solar', 'waterlogged', 'sachet water', 'dispenser')) {
-        return 'Nigerian daily utility or weather life';
-      }
-      if (has('sunday rice', 'small chops', 'mama put', 'vigil', 'morning cry', 'mineral', 'takeaway', 'wedding', 'bole', 'jollof', 'environmental')) {
-        return 'Everyday Nigerian neighborhood moment';
-      }
-      return 'Everyday Nigerian hustle or errand';
+      break;
 
     default:
-      return entry.hint?.trim() || 'Something popular in Nigeria';
+      subTopic = entry.hint?.trim() || 'Something popular in Nigeria';
+      break;
   }
+
+  const safeRelated = getSafeRelatedWord(entry.word, entry.relatedWord);
+  if (safeRelated && !subTopic.toLowerCase().includes(safeRelated.toLowerCase())) {
+    return `${subTopic} · Like ${safeRelated}`;
+  }
+  return subTopic;
 }
 
 export const getBroadHint = getMediumHint;

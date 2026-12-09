@@ -32,13 +32,13 @@ interface HeroDeckSample {
 }
 
 const HERO_DECK_SAMPLES: HeroDeckSample[] = [
-  { word: 'Ewa Agoyin', hint: 'Nigerian main dish', category: 'Naija Food' },
-  { word: 'Enioluwa', hint: 'Popular Nigerian online creator', category: 'Influencers' },
-  { word: 'Ojude Oba', hint: 'Traditional or cultural celebration', category: 'Festivals' },
-  { word: 'OPay', hint: 'Nigerian fintech or payment brand', category: 'Nigerian Brands' },
-  { word: 'Peter Obi', hint: 'Nigerian national political leader', category: 'Politicians' },
-  { word: 'Wizkid', hint: 'Afrobeats or Afro-pop star', category: 'Afrobeats' },
-  { word: 'Danfo', hint: 'Nigerian street transit or road hustle', category: 'Everyday Naija' },
+  { word: 'Ewa Agoyin', hint: 'Nigerian beans, yam, or local dish · Like Beans and Plantain', category: 'Naija Food' },
+  { word: 'Enioluwa', hint: 'Popular Nigerian online creator · Like Tunde Ednut', category: 'Influencers' },
+  { word: 'Ojude Oba', hint: 'Traditional or cultural celebration · Like Eyo Festival', category: 'Festivals' },
+  { word: 'OPay', hint: 'Nigerian fintech or payment brand · Like PalmPay', category: 'Nigerian Brands' },
+  { word: 'Peter Obi', hint: 'Nigerian national political leader · Like Atiku Abubakar', category: 'Politicians' },
+  { word: 'Wizkid', hint: 'Afrobeats or Afro-pop star · Like Davido', category: 'Afrobeats' },
+  { word: 'Danfo', hint: 'Nigerian street transit or road hustle · Like BRT', category: 'Everyday Naija' },
 ];
 
 const DEMO_NAMES = ['Tunde', 'Amaka', 'Chidi', 'Zainab'];
@@ -110,7 +110,7 @@ const GAME_MODES: Array<{
     num: '01',
     title: 'Classic Oniro',
     tagline: 'One liar in the circle',
-    desc: 'Most players get the exact Nigerian word. The Oniro gets a medium hint—or no hint at all if the host turns hints off.',
+    desc: 'Most players get the exact Nigerian word. The Oniro gets a related hint—or no hint at all if the host turns hints off.',
     meta: '3–30 Players · Final Guess Rule',
   },
   {
@@ -888,7 +888,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                           </p>
                           <p className="text-xs text-[#B6ABA0]">
                             {simHintOn
-                              ? 'Oniros receive a medium hint'
+                              ? 'Oniros receive a related hint'
                               : 'No hint — pure bluffing'}
                           </p>
                         </div>

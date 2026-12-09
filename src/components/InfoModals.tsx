@@ -67,7 +67,7 @@ export const InfoModals: React.FC<InfoModalsProps> = ({
               <div className="p-4 rounded-xl bg-[#0A0A09] border border-[#2B2825]">
                 <p className="font-semibold text-[#F4EBDD]">02. Hold Card to Reveal</p>
                 <p className="mt-1 text-sm">
-                  Hold your named card to peek privately. Normal players see the Nigerian word (e.g. <span className="text-[#F4EBDD]">Ewa Agoyin</span>). The Oniro gets a medium hint (or no hint if disabled).
+                  Hold your named card to peek privately. Normal players see the Nigerian word (e.g. <span className="text-[#F4EBDD]">Ewa Agoyin</span>). The Oniro gets a related hint (or no hint if disabled).
                 </p>
               </div>
               <div className="p-4 rounded-xl bg-[#0A0A09] border border-[#2B2825]">
