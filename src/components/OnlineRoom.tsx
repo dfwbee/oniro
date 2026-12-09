@@ -1778,8 +1778,6 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
                           ? hasPeekedCard || peekedPlayerIds.includes(myPlayerId)
                             ? 'bg-[#141312] border-[#E26D27]'
                             : 'bg-[#141312] border-[#2B2825]'
-                          : myCard?.role === 'oniro'
-                          ? 'bg-[#E26D27] border-[#F07E38] text-[#0A0A09]'
                           : 'bg-[#F4EBDD] border-[#F4EBDD] text-[#0A0A09]'
                       }`}
                     >
@@ -1825,23 +1823,26 @@ export const OnlineRoom: React.FC<OnlineRoomProps> = ({
 
                           {myCard?.role === 'oniro' ? (
                             <div className="my-auto py-6">
-                              <h3 className="text-3xl font-semibold font-display text-[#0A0A09]">
-                                You be Oniro
+                              <p className="text-xs font-semibold text-[#0A0A09]/70">
+                                Your Role
+                              </p>
+                              <h3 className="mt-1 text-3xl font-semibold font-display text-[#0A0A09]">
+                                Oniro
                               </h3>
-                              <p className="mt-2 text-xs font-medium text-[#1D1712]">
+                              <p className="mt-3 text-xs text-[#3F3A34]">
                                 You no get the word. Listen carefully and bluff!
                               </p>
                               {mediumOnlineHint(myCard.hint) ? (
-                                <div className="mt-5 p-4 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
+                                <div className="mt-4 p-4 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
                                   <p className="text-xs text-[#B6ABA0]">
                                     Medium Hint
                                   </p>
-                                  <p className="text-lg font-semibold font-display text-[#E26D27]">
+                                  <p className="text-lg font-semibold font-display text-[#F4EBDD]">
                                     {mediumOnlineHint(myCard.hint)}
                                   </p>
                                 </div>
                               ) : (
-                                <div className="mt-5 p-4 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
+                                <div className="mt-4 p-4 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
                                   <p className="text-xs text-[#B6ABA0]">
                                     No hint this round — read the room!
                                   </p>

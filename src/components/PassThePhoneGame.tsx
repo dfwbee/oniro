@@ -903,8 +903,6 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
                   ? hasPeekedCard
                     ? 'bg-[#141312] border-[#E26D27]'
                     : 'bg-[#141312] border-[#2B2825]'
-                  : currentSecret?.role === 'oniro'
-                  ? 'bg-[#E26D27] border-[#F07E38] text-[#0A0A09]'
                   : 'bg-[#F4EBDD] border-[#F4EBDD] text-[#0A0A09]'
               }`}
             >
@@ -950,21 +948,24 @@ export const PassThePhoneGame: React.FC<PassThePhoneGameProps> = ({
 
                   {currentSecret?.role === 'oniro' ? (
                     <div className="my-auto py-6">
-                      <h2 className="text-4xl font-semibold font-display text-[#0A0A09]">
-                        You be Oniro
+                      <p className="text-xs font-semibold text-[#0A0A09]/70">
+                        Your Role
+                      </p>
+                      <h2 className="mt-2 text-4xl font-semibold font-display text-[#0A0A09]">
+                        Oniro
                       </h2>
-                      <p className="mt-2 text-sm font-medium text-[#1D1712]">
+                      <p className="mt-4 text-sm text-[#3F3A34]">
                         You no get the secret word. Blend in and bluff!
                       </p>
                       {currentSecret.hint ? (
-                        <div className="mt-6 p-4 rounded-2xl bg-[#0A0A09] text-[#F4EBDD]">
+                        <div className="mt-5 p-4 rounded-2xl bg-[#0A0A09] text-[#F4EBDD]">
                           <p className="text-xs text-[#B6ABA0]">Your Medium Hint</p>
-                          <p className="mt-1 text-xl font-semibold font-display text-[#E26D27]">
+                          <p className="mt-1 text-xl font-semibold font-display text-[#F4EBDD]">
                             {currentSecret.hint}
                           </p>
                         </div>
                       ) : (
-                        <div className="mt-6 p-4 rounded-2xl bg-[#0A0A09] text-[#F4EBDD]">
+                        <div className="mt-5 p-4 rounded-2xl bg-[#0A0A09] text-[#F4EBDD]">
                           <p className="text-sm font-medium text-[#B6ABA0]">
                             No hint this round — listen sharp and survive!
                           </p>

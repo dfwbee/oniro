@@ -33,8 +33,6 @@ export const FanCardPeek: React.FC<FanCardPeekProps> = ({ card, playerName }) =>
       className={`rounded-3xl border select-none touch-none cursor-pointer min-h-[340px] p-6 flex flex-col justify-between text-center transition-colors ${
         !holding
           ? 'bg-[#141312] border-[#2B2825]'
-          : isOniro
-          ? 'bg-[#E26D27] border-[#F07E38] text-[#0A0A09]'
           : 'bg-[#F4EBDD] border-[#F4EBDD] text-[#0A0A09]'
       }`}
     >
@@ -59,17 +57,18 @@ export const FanCardPeek: React.FC<FanCardPeekProps> = ({ card, playerName }) =>
           <p className="text-xs font-semibold">{playerName || 'Their card'}</p>
           {isOniro ? (
             <div className="my-auto py-6">
-              <h3 className="text-3xl font-semibold font-display">They be Oniro</h3>
+              <p className="text-xs font-semibold text-[#0A0A09]/70">Their Role</p>
+              <h3 className="mt-1 text-3xl font-semibold font-display text-[#0A0A09]">Oniro</h3>
               <div className="mt-4 p-4 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
                 <p className="text-xs text-[#B6ABA0]">Their hint</p>
-                <p className="text-lg font-semibold font-display text-[#E26D27]">
+                <p className="text-lg font-semibold font-display text-[#F4EBDD]">
                   {card.hint || 'No hint this round'}
                 </p>
               </div>
             </div>
           ) : (
             <div className="my-auto py-6">
-              <p className="text-xs font-semibold text-[#8A4412]">Secret word</p>
+              <p className="text-xs font-semibold text-[#0A0A09]/70">Secret word</p>
               <h3 className="mt-1 text-3xl font-semibold font-display">{card.word}</h3>
             </div>
           )}

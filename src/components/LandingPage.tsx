@@ -465,13 +465,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         </div>
                       </div>
 
-                      {/* Back (Revealed Face: Cream for Squad or Burnt Orange for Oniro) */}
+                      {/* Back (Revealed Face: Cream for all roles so screen color never leaks Oniro) */}
                       <div
-                        className={`backface-hidden rotate-y-180 absolute inset-0 rounded-3xl p-7 sm:p-8 flex flex-col justify-between shadow-2xl ${
-                          heroRoleView === 'squad'
-                            ? 'bg-[#F4EBDD] text-[#0A0A09]'
-                            : 'bg-[#E26D27] text-[#0A0A09]'
-                        }`}
+                        className="backface-hidden rotate-y-180 absolute inset-0 rounded-3xl p-7 sm:p-8 flex flex-col justify-between shadow-2xl bg-[#F4EBDD] text-[#0A0A09]"
                       >
                         <div className="flex items-center justify-between gap-3 text-xs font-semibold">
                           <span>{currentHeroName}</span>
@@ -481,7 +477,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         <div className="text-center my-auto py-6">
                           {heroRoleView === 'squad' ? (
                             <>
-                              <p className="text-xs font-semibold text-[#B84F14]">
+                              <p className="text-xs font-semibold text-[#0A0A09]/70">
                                 Secret Word
                               </p>
                               <p className="mt-2 text-4xl sm:text-5xl font-semibold font-display text-[#0A0A09]">
@@ -493,21 +489,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                             </>
                           ) : (
                             <>
-                              <p className="text-xs font-semibold text-[#0A0A09]/75">
+                              <p className="text-xs font-semibold text-[#0A0A09]/70">
                                 Your Role
                               </p>
                               <p className="mt-2 text-4xl font-semibold font-display text-[#0A0A09]">
-                                You be Oniro
+                                Oniro
                               </p>
                               {heroRoleView === 'oniro_hint' ? (
                                 <div className="mt-4 inline-block px-4 py-2 rounded-xl bg-[#0A0A09] text-[#F4EBDD]">
                                   <span className="text-xs text-[#B6ABA0] mr-1.5">Hint:</span>
-                                  <span className="text-sm font-semibold text-[#E26D27]">
+                                  <span className="text-sm font-semibold text-[#F4EBDD]">
                                     {currentSample.hint}
                                   </span>
                                 </div>
                               ) : (
-                                <p className="mt-3 text-sm font-semibold text-[#0A0A09]">
+                                <p className="mt-3 text-sm font-semibold text-[#4A443C]">
                                   No hint enabled — bluff with vibes!
                                 </p>
                               )}
